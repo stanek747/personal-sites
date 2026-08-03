@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATA·DEV — 数据分析师</title>
+<style>
+  :root{
+    --bg:#0f172a;
+    --panel:#1e293b;
+    --panel2:#243349;
+    --line:#334155;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+    --cyan:#22d3ee;
+    --violet:#a78bfa;
+    --lime:#a3e635;
+    --red:#fb7185;
+    --amber:#fbbf24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+  }
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+
+  .sidebar{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:6px 10px 22px}
+  .logo .ico{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;font-size:15px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;color:var(--muted);font-size:13px;cursor:pointer;transition:.2s;border:none;background:none;font-family:inherit;text-align:left}
+  .nav-item:hover{background:var(--panel2);color:var(--text)}
+  .nav-item.active{background:rgba(34,211,238,.12);color:var(--cyan);box-shadow:inset 2px 0 0 var(--cyan)}
+  .sidebar .spacer{flex:1}
+  .status-pill{font-size:11px;color:var(--lime);padding:10px 12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .status-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);animation:blink 1.6s ease infinite}
+  @keyframes blink{50%{opacity:.4}}
+
+  .main{padding:26px 30px;display:flex;flex-direction:column;gap:22px;overflow-x:hidden}
+  .topbar{display:flex;justify-content:space-between;align-items:center}
+  .topbar h1{font-size:22px;font-weight:700}
+  .topbar .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .topbar .right{display:flex;align-items:center;gap:14px;font-size:13px}
+  .clock{background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:8px;font-variant-numeric:tabular-nums;font-family:Consolas,monospace;color:var(--cyan)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .stat .label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .stat .label .spark{font-size:10px}
+  .stat .val{font-size:28px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+  .stat .delta{font-size:12px;margin-top:6px}
+  .stat .delta.up{color:var(--lime)}.stat .delta.down{color:var(--red)}
+  .stat .sparkline{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:12px}
+  .stat .sparkline i{flex:1;border-radius:2px 2px 0 0;background:var(--c,var(--cyan));opacity:.75;min-height:3px}
+
+  .charts{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .panel h3{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .panel h3 .ops{display:flex;gap:8px}
+  .panel h3 .ops button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+  .panel h3 .ops button.active{color:var(--cyan);border-color:rgba(34,211,238,.5)}
+  .panel h3 .ops button:hover{color:var(--text)}
+
+  .bar-chart{display:flex;align-items:flex-end;gap:9px;height:190px}
+  .bar-chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bar-chart .bar .fill{width:100%;max-width:34px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--c,var(--cyan)),color-mix(in srgb,var(--c,var(--cyan)) 45%,transparent));position:relative;animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+  .bar-chart .bar .fill:hover{filter:brightness(1.3)}
+  .bar-chart .bar .fill .tip{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);padding:2px 7px;font-size:10px;border-radius:5px;opacity:0;white-space:nowrap}
+  .bar-chart .bar .fill:hover .tip{opacity:1}
+  .bar-chart .bar span{font-size:10px;color:var(--muted)}
+  @keyframes grow{from{height:0}}
+
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+  .gauge{width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--v)*1%),var(--panel2) 0);display:flex;align-items:center;justify-content:center;position:relative}
+  .gauge::before{content:'';position:absolute;inset:14px;border-radius:50%;background:var(--panel)}
+  .gauge .gval{position:relative;font-size:30px;font-weight:700}
+  .gauge .gval small{font-size:13px;color:var(--muted);font-weight:400}
+  .gauge-label{font-size:12px;color:var(--muted)}
+
+  .bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .list-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(51,65,85,.6);font-size:13px}
+  .list-row:last-child{border-bottom:none}
+  .list-row .name{display:flex;align-items:center;gap:10px}
+  .list-row .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+  .list-row .num{font-family:Consolas,monospace;color:var(--muted);font-size:12px}
+  .list-row .up{color:var(--lime)}
+
+  .line-chart svg{width:100%;height:150px}
+  .line-chart .grid-line{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
+  .line-chart .line1{fill:none;stroke:var(--cyan);stroke-width:2.5;stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.8s ease forwards}
+  .line-chart .line2{fill:none;stroke:var(--violet);stroke-width:2.5;stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.8s .25s ease forwards}
+  .line-chart .area{fill:url(#grad1);opacity:0;animation:fadein 1s .9s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fadein{to{opacity:.18}}
+
+  .tabs{display:flex;gap:8px;margin-top:4px}
+  .tabs button{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:7px 16px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit}
+  .tabs button.active{color:var(--text);border-color:var(--cyan);background:rgba(34,211,238,.1)}
+
+  footer{margin-top:auto;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  @media(max-width:980px){
+    .app{grid-template-columns:1fr}
+    .sidebar{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .sidebar .spacer,.status-pill{display:none}
+    .logo{padding-bottom:8px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .charts,.bottom{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="ico">▦</span>DATA·DEV</div>
+    <button class="nav-item active">◈ 总览</button>
+    <button class="nav-item">▤ 流量</button>
+    <button class="nav-item">◎ 转化</button>
+    <button class="nav-item">☰ 用户</button>
+    <button class="nav-item">⛁ 报表</button>
+    <div class="spacer"></div>
+    <div class="status-pill">数据管道运行中</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>分析总览</h1>
+        <div class="sub">hello@datadev · 我是 阿澈，资深数据分析师</div>
+      </div>
+      <div class="right">
+        <div class="tabs" id="tabs">
+          <button class="active" data-range="7d">近 7 天</button>
+          <button data-range="30d">近 30 天</button>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="avatar">澈</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label"><span>访问量 PV</span><span class="spark">▁▂▃▅</span></div>
+        <div class="val" data-target="48213">0</div>
+        <div class="delta up">▲ 12.4% 较上周期</div>
+        <div class="sparkline" data-c="var(--cyan)" data-vals="8,11,9,14,13,16,18"></div>
+      </div>
+      <div class="stat">
+        <div class="label"><span>独立访客 UV</span><span class="spark">▂▃▂▅</span></div>
+        <div class="val" data-target="12396">0</div>
+        <div class="delta up">▲ 6.8% 较上周期</div>
+        <div class="sparkline" data-c="var(--violet)" data-vals="5,7,6,9,8,10,12"></div>
+      </div>
+      <div class="stat">
+        <div class="label"><span>转化率 CVR</span><span class="spark">▅▄▃▅</span></div>
+        <div class="val" data-target="3.6" data-dec="1">0</div>
+        <div class="delta down">▼ 0.4% 较上周期</div>
+        <div class="sparkline" data-c="var(--amber)" data-vals="9,8,7,9,8,7,8"></div>
+      </div>
+      <div class="stat">
+        <div class="label"><span>营收（万元）</span><span class="spark">▂▄▅▆</span></div>
+        <div class="val" data-target="186.4" data-dec="1">0</div>
+        <div class="delta up">▲ 18.2% 较上周期</div>
+        <div class="sparkline" data-c="var(--lime)" data-vals="4,6,8,7,10,11,14"></div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="panel">
+        <h3>七日流量趋势 <span class="ops"><button class="active">柱状</button><button>线形</button></span></h3>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="panel">
+        <h3>目标完成度</h3>
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge" style="--v:78"><div class="gval"><span id="gval">0</span><small>%</small></div></div>
+          <div class="gauge-label">Q3 增长目标 · 已达成 78%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="panel">
+        <h3>热门页面</h3>
+        <div id="hotPages"></div>
+      </div>
+      <div class="panel line-chart">
+        <h3>渠道对比（7 天）</h3>
+        <svg viewBox="0 0 320 150">
+          <defs><linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+          <line class="grid-line" x1="0" y1="25" x2="320" y2="25"/><line class="grid-line" x1="0" y1="65" x2="320" y2="65"/><line class="grid-line" x1="0" y1="105" x2="320" y2="105"/>
+          <path class="area" d="M0 120 L45 96 L90 104 L135 72 L180 84 L225 50 L270 58 L320 30 L320 150 L0 150 Z"/>
+          <path class="line1" d="M0 120 L45 96 L90 104 L135 72 L180 84 L225 50 L270 58 L320 30"/>
+          <path class="line2" d="M0 132 L45 118 L90 122 L135 100 L180 108 L225 84 L270 92 L320 66"/>
+        </svg>
+      </div>
+    </div>
+
+    <footer>
+      <span>© 2026 DATA·DEV — 数据仅供参考，图表由 CSS/SVG 绘制</span>
+      <span>最后同步: 2026-08-02 09:41:22</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // 实时时钟
+  const pad=n=>String(n).padStart(2,'0');
+  setInterval(()=>{const d=new Date();document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`},1000);
+
+  // 数字滚动动画
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,t=parseFloat(el.dataset.target),dec=+(el.dataset.dec||0),st=performance.now();
+    (function up(now){
+      const p=Math.min((now-st)/1400,1),v=t*(1-Math.pow(1-p,3));
+      el.textContent=v.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+      if(p<1)requestAnimationFrame(up);
+    })(st);
+    io.unobserve(el);
+  }),{threshold:.5});
+  document.querySelectorAll('.val').forEach(v=>io.observe(v));
+
+  // 迷你 sparkline
+  document.querySelectorAll('.sparkline').forEach(s=>{
+    const vals=s.dataset.vals.split(',').map(Number),mx=Math.max(...vals);
+    s.innerHTML=vals.map(v=>`<i style="height:${(v/mx*100).toFixed(0)}%"></i>`).join('');
+    s.style.setProperty('--c',s.dataset.c);
+  });
+
+  // 柱状图
+  const days=['一','二','三','四','五','六','日'];
+  const data7=[52,64,48,71,83,60,92];
+  const data30=[44,58,66,52,70,80,64,74,90,58,66,48,72,84,76,60,88,95,70,64,78,82,58,90,74,86,98,72,80,92];
+  const colors=['var(--cyan)','var(--violet)','var(--amber)','var(--lime)','var(--red)','var(--cyan)','var(--violet)'];
+  let range='7d';
+  function renderBars(){
+    const data=range==='7d'?data7:data30.slice(0,14);
+    const labels=range==='7d'?days.map(d=>'周'+d):data30.slice(0,14).map((_,i)=>String(i+1).padStart(2,'0')+'日');
+    const mx=Math.max(...data);
+    document.getElementById('barChart').innerHTML=data.map((v,i)=>`
+      <div class="bar">
+        <div class="fill" style="--c:${colors[i%colors.length]};height:${(v/mx*100).toFixed(1)}%;animation-delay:${i*.05}s">
+          <span class="tip">${v}K</span>
+        </div>
+        <span>${labels[i]}</span>
+      </div>`).join('');
+  }
+  renderBars();
+  document.querySelectorAll('.ops button').forEach((b,i)=>{
+    b.addEventListener('click',()=>{
+      b.parentElement.querySelector('.active')?.classList.remove('active');
+      b.classList.add('active');
+      // 简化：切换按钮样式即可，保持柱状图
+      renderBars();
+    });
+  });
+
+  // 范围切换
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelector('#tabs .active')?.classList.remove('active');
+      b.classList.add('active');
+      range=b.dataset.range;
+      renderBars();
+    });
+  });
+
+  // 仪表盘动画
+  const gauge=document.getElementById('gauge'),gval=document.getElementById('gval');
+  setTimeout(()=>{gauge.style.setProperty('--v',78);let v=0;(function up(){v+=2;gval.textContent=Math.min(v,78);if(v<78)setTimeout(up,18)})()},300);
+
+  // 热门页面列表
+  const pages=[
+    {n:'/dashboard/overview',v:'12,843',p:18.2,c:'var(--cyan)'},
+    {n:'/reports/q3-forecast',v:'9,210',p:12.7,c:'var(--violet)'},
+    {n:'/pipeline/status',v:'7,644',p:9.4,c:'var(--lime)'},
+    {n:'/users/cohort',v:'5,302',p:6.1,c:'var(--amber)'},
+    {n:'/export/csv',v:'3,877',p:3.9,c:'var(--red)'}
+  ];
+  document.getElementById('hotPages').innerHTML=pages.map(p=>`
+    <div class="list-row">
+      <span class="name"><span class="dot" style="--c:${p.c}"></span>${p.n}</span>
+      <span><span class="num">${p.v}</span>&nbsp;<span class="up">+${p.p}%</span></span>
+    </div>`).join('');
+
+  // 侧边栏点击反馈
+  document.querySelectorAll('.nav-item').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelector('.nav-item.active')?.classList.remove('active');
+      b.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

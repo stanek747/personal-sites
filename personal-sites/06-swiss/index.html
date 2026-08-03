@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDIO GRID — 瑞士国际主义平面设计</title>
+<style>
+  :root{
+    --paper:#f4f4f0;
+    --ink:#111;
+    --red:#e30613;
+    --blue:#0d5cff;
+    --line:#111;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* 网格覆盖层：按 G 键显示/隐藏 */
+  .grid-overlay{position:fixed;inset:0;z-index:80;pointer-events:none;display:none;
+    background:linear-gradient(rgba(13,92,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(13,92,255,.12) 1px,transparent 1px);
+    background-size:8.3333% 100%,100% 8.3333%}
+  .grid-overlay.on{display:block}
+  .grid-hint{position:fixed;right:18px;top:18px;z-index:90;background:var(--blue);color:#fff;font-size:11px;letter-spacing:.2em;padding:7px 12px}
+
+  .topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;border-bottom:3px solid var(--line);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  .topbar div{padding:14px 18px}
+  .topbar .mid{text-align:center;font-weight:700;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .topbar .right{text-align:right}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+  .hero{display:grid;grid-template-columns:3fr 1.2fr;gap:0;border-bottom:3px solid var(--line);min-height:62vh}
+  .hero .main{padding:60px 0 44px;display:flex;flex-direction:column;justify-content:space-between}
+  .hero h1{font-size:clamp(52px,10vw,150px);font-weight:900;line-height:.82;letter-spacing:-.04em;text-transform:uppercase}
+  .hero h1 .red{color:var(--red)}
+  .hero h1 .blue{color:var(--blue)}
+  .hero .sub{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+  .hero .sub p{max-width:340px;letter-spacing:.02em;text-transform:none;line-height:1.7;font-size:13px}
+  .hero .side{border-left:3px solid var(--line);display:flex;flex-direction:column}
+  .hero .side .num{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,12vw,170px);font-weight:900;color:var(--paper);-webkit-text-stroke:2px var(--ink)}
+  .hero .side .label{border-top:3px solid var(--line);padding:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;writing-mode:vertical-rl;text-align:left}
+
+  .marquee{border-bottom:3px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;font-weight:900;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+  .marquee span{display:inline-block;animation:slide 18s linear infinite}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  section{border-bottom:3px solid var(--line)}
+  .sec-head{display:grid;grid-template-columns:120px 1fr auto;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--ink)}
+  .sec-head .no{font-size:13px;font-weight:700;letter-spacing:.12em}
+  .sec-head h2{font-size:clamp(26px,4vw,46px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+  .sec-head .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#555}
+
+  /* 瑞士风格典型作品网格：编号、年份、标题、蓝色块 */
+  .works{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+  .work{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);min-height:300px;display:flex;flex-direction:column;position:relative;transition:background .2s}
+  .work:nth-child(3n){border-right:none}
+  .work:hover{background:#fff}
+  .work .w-num{position:absolute;top:16px;left:18px;font-size:12px;font-weight:700;color:var(--blue)}
+  .work .w-year{position:absolute;top:16px;right:18px;font-size:12px;letter-spacing:.1em}
+  .work .w-box{flex:1;margin:60px 18px 18px;background:linear-gradient(135deg,var(--blue),#0d5cff);position:relative;overflow:hidden}
+  .work:nth-child(2) .w-box{background:var(--red)}
+  .work:nth-child(3) .w-box{background:var(--ink)}
+  .work .w-box::after{content:'';position:absolute;right:-30%;bottom:-40%;width:90%;height:90%;border:3px solid rgba(255,255,255,.85);transform:rotate(35deg)}
+  .work .w-title{padding:0 18px 20px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+  .about-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink)}
+  .acol{padding:28px 24px;border-right:1px solid var(--ink);font-size:13px;line-height:1.85}
+  .acol:last-child{border-right:none}
+  .acol h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;font-weight:900}
+  .acol .big{font-size:34px;font-weight:900;line-height:1;margin-bottom:10px;color:var(--red)}
+
+  .contact{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+  .contact a{display:block;padding:44px 24px;font-size:clamp(20px,3vw,34px);font-weight:900;text-transform:uppercase;text-decoration:none;color:var(--ink);border-right:1px solid var(--ink)}
+  .contact a:last-child{border-right:none}
+  .contact a:hover{background:var(--red);color:#fff}
+  .contact .small{display:block;font-size:11px;letter-spacing:.2em;font-weight:400;margin-top:8px;color:inherit}
+
+  footer{display:flex;justify-content:space-between;padding:22px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr}
+    .hero .side{display:none}
+    .works{grid-template-columns:1fr}
+    .work:nth-child(3n){border-right:1px solid var(--ink)}
+    .about-cols{grid-template-columns:repeat(2,1fr)}
+    .contact{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="grid-overlay" id="gridOverlay"></div>
+<div class="grid-hint">GRID [G]</div>
+
+<div class="topbar">
+  <div>Studio Grid — Basel / Shanghai</div>
+  <div class="mid">Internationale Typografische Stil</div>
+  <div class="right">Est. 2016 — Vol. 10</div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="main">
+      <h1>GRID<br><span class="red">SYSTEM</span><br><span class="blue">DESIGN</span></h1>
+      <div class="sub">
+        <p>网格不是束缚，是自由的坐标系。我们以秩序传达信息——少即是多，直给即是优雅。</p>
+        <span>Scroll ↓</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="num">01</div>
+      <div class="label">Order · Clarity · Precision</div>
+    </div>
+  </header>
+</div>
+
+<div class="marquee"><span>ORDER — CLARITY — PRECISION — 秩序 — 清晰 — 精确 — ORDER — CLARITY — PRECISION — 秩序 — 清晰 — 精确 —&nbsp;</span></div>
+
+<div class="wrap">
+  <section>
+    <div class="sec-head"><span class="no">01 / WORK</span><h2>精选项目</h2><span class="tag">Selected Works 2019–2026</span></div>
+    <div class="works">
+      <article class="work"><span class="w-num">A.01</span><span class="w-year">2026</span><div class="w-box"></div><div class="w-title"><span>城市交通标识系统</span><span>×4</span></div></article>
+      <article class="work"><span class="w-num">A.02</span><span class="w-year">2024</span><div class="w-box"></div><div class="w-title"><span>国际书展主视觉</span><span>×2</span></div></article>
+      <article class="work"><span class="w-num">A.03</span><span class="w-year">2022</span><div class="w-box"></div><div class="w-title"><span>年度报告设计</span><span>×5</span></div></article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="no">02 / ABOUT</span><h2>工作室</h2><span class="tag">Who We Are</span></div>
+    <div class="about-cols">
+      <div class="acol"><h3>年份</h3><div class="big">2016</div>创立于巴塞尔，2019 年设立上海工作室。</div>
+      <div class="acol"><h3>成员</h3><div class="big">06</div>平面设计师、字体设计师与编辑设计师。</div>
+      <div class="acol"><h3>项目</h3><div class="big">140+</div>覆盖文化、出版、品牌与公共空间。</div>
+      <div class="acol"><h3>信条</h3><div class="big">01</div>如果可以用一条线，就不用两条。</div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <a href="mailto:studio@grid.design">写邮件给我们<span class="small">EMAIL US — 我们 24 小时内回复</span></a>
+    <a href="#">查看案例集 PDF<span class="small">DOWNLOAD PORTFOLIO — 12.4 MB</span></a>
+  </section>
+</div>
+
+<footer>
+  <span>© 2026 Studio Grid</span>
+  <span>Instagram · Behance · Weibo</span>
+  <span>Made with a grid</span>
+</footer>
+
+<script>
+  // G 键切换网格覆盖层 —— 展示背后严谨的 12 栏结构
+  document.addEventListener('keydown',e=>{
+    if(e.key==='g'||e.key==='G')document.getElementById('gridOverlay').classList.toggle('on');
+  });
+  // 鼠标移入作品，显示对应编号（纯 CSS 已处理 hover，这里加一点声音级反馈：标题下划线）
+  document.querySelectorAll('.work').forEach(w=>{
+    w.addEventListener('mouseenter',()=>{w.querySelector('.w-title span:first-child').style.textDecoration='underline'});
+    w.addEventListener('mouseleave',()=>{w.querySelector('.w-title span:first-child').style.textDecoration='none'});
+  });
+</script>
+</body>
+</html>

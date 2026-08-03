@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doodle Di — 插画师</title>
+<style>
+  :root{
+    --paper:#fbf6e8;
+    --ink:#2b2b2b;
+    --red:#e4572e;
+    --blue:#3d5a80;
+    --green:#5a7d5a;
+    --yellow:#f4c531;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe Print","Comic Sans MS","Chalkboard SE",cursive,sans-serif;
+    line-height:1.8;
+  }
+
+  /* 手绘感：不规则的圆角边框 */
+  .wobble{border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:26px}
+
+  .wrap{max-width:1060px;margin:0 auto;padding:36px 24px 80px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 30px}
+  .logo{font-size:30px;font-weight:bold;transform:rotate(-1.5deg);display:inline-block}
+  .logo span{color:var(--red)}
+  nav a{text-decoration:none;color:var(--ink);font-size:17px;margin-left:24px;position:relative;padding:2px 6px}
+  nav a:hover{background:var(--yellow);border-radius:4px}
+
+  .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:center}
+  .hero .hello{font-size:clamp(38px,6.5vw,72px);font-weight:bold;line-height:1.25;transform:rotate(-.6deg)}
+  .hero .hello .hl{position:relative;display:inline-block}
+  .hero .hello .hl svg{position:absolute;left:0;bottom:-6px;width:100%;height:14px}
+  .hero p{font-size:17px;color:#57534e;margin:18px 0 26px;max-width:460px}
+  .btn{display:inline-block;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);
+    padding:13px 26px;font-family:inherit;font-size:17px;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg);transition:.15s;cursor:pointer}
+  .btn:hover{transform:translate(2px,2px) rotate(0);box-shadow:2px 2px 0 var(--ink)}
+  .btn.red{background:var(--red);color:#fff}
+
+  .doodle-panel{position:relative;text-align:center}
+  .doodle-panel .sticky{background:var(--yellow);border:2px solid var(--ink);padding:20px;font-size:18px;font-weight:bold;
+    transform:rotate(4deg);box-shadow:3px 3px 0 rgba(0,0,0,.15);position:relative;display:inline-block}
+  .doodle-panel .sticky::before{content:'';position:absolute;top:-13px;left:50%;width:90px;height:22px;background:rgba(255,255,255,.55);transform:translateX(-50%) rotate(-2deg);border:1px dashed rgba(0,0,0,.2)}
+  .doodle-panel svg.doodle{position:absolute;pointer-events:none}
+
+  section{margin-top:74px}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+  .sec-head .num{display:inline-block;background:var(--ink);color:#fff;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;transform:rotate(-4deg);font-size:19px}
+  .sec-head h2{font-size:32px;transform:rotate(-.5deg)}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .card{background:#fff;transform:rotate(var(--r,0deg));transition:.25s;position:relative}
+  .card:hover{transform:rotate(0) translateY(-6px)}
+  .card:nth-child(1){--r:-1.2deg}
+  .card:nth-child(2){--r:1.1deg}
+  .card:nth-child(3){--r:-.7deg}
+  .card .pic{height:170px;border-bottom:3px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-size:56px;background:#f3eee0}
+  .card .body{padding:20px}
+  .card h3{font-size:20px;margin-bottom:8px}
+  .card p{font-size:14px;color:#6b645a}
+  .card .tags{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .card .tags span{font-size:12px;border:2px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:3px 10px;background:#fff}
+  .card .tape{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-3deg);width:100px;height:26px;background:rgba(228,87,46,.28);border-left:1px dashed rgba(0,0,0,.15);border-right:1px dashed rgba(0,0,0,.15)}
+
+  .about{display:grid;grid-template-columns:1fr 1.6fr;gap:34px;align-items:start}
+  .about .me{background:var(--yellow);transform:rotate(1deg)}
+  .about .me .big{font-size:60px;text-align:center}
+  .about .me p{text-align:center;font-size:14px;margin-top:8px}
+  .about .bio{font-size:16px}
+  .about .bio ul{list-style:none;margin-top:16px}
+  .about .bio li{padding:10px 0;border-bottom:2px dashed rgba(43,43,43,.2)}
+  .about .bio li::before{content:'✏ ';color:var(--red)}
+
+  .squiggle-svg{width:100%;height:30px;margin:10px 0}
+
+  footer{margin-top:70px;text-align:center;font-size:15px;padding-top:26px;border-top:3px dashed var(--ink)}
+  footer a{color:var(--red)}
+
+  @media(max-width:840px){
+    .hero{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .about{grid-template-columns:1fr}
+    nav a{margin-left:12px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Doodle <span>Di</span> ✎</div>
+    <nav>
+      <a href="#works">作品</a>
+      <a href="#about">关于我</a>
+      <a href="mailto:di@doodledi.com">来信</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1 class="hello">嗨，我是迪迪！<br>一个喜欢<span class="hl">随手乱画<svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M2 10 Q 25 2 50 8 T 98 6" fill="none" stroke="#e4572e" stroke-width="4" stroke-linecap="round"/></svg></span>的插画师</h1>
+      <p>给咖啡包装画小怪兽，给App画引导页，给品牌画会说话的吉祥物。我的原则：<b>先好玩，再好看</b>。</p>
+      <a class="btn red" href="mailto:di@doodledi.com">找我画画 →</a>
+      <a class="btn" href="#works">看看作品 ↓</a>
+    </div>
+    <div class="doodle-panel">
+      <div class="sticky">今日份灵感<br>☕ × 🐱 = ✨</div>
+      <svg class="doodle" style="left:-24px;top:110px" width="70" height="40" viewBox="0 0 70 40"><path d="M5 32 C 20 4, 45 4, 62 28" fill="none" stroke="#3d5a80" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"/></svg>
+      <svg class="doodle" style="right:-12px;top:30px" width="60" height="60" viewBox="0 0 60 60"><path d="M30 8 L36 24 L52 24 L40 36 L45 54 L30 43 L15 54 L20 36 L8 24 L24 24 Z" fill="#f4c531" stroke="#2b2b2b" stroke-width="3"/></svg>
+      <svg class="doodle" style="right:8px;bottom:-26px" width="90" height="50" viewBox="0 0 90 50"><path d="M6 24 C 22 8, 36 38, 52 20 S 78 8, 86 22" fill="none" stroke="#5a7d5a" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <svg class="squiggle-svg" viewBox="0 0 1000 30" preserveAspectRatio="none"><path d="M0 15 H 240 Q 260 4 280 15 T 320 15 T 360 15 T 400 15 T 440 15 T 480 15 T 520 15 T 560 15 T 600 15 T 640 15 T 680 15 T 720 15 T 760 15 T 800 15 T 840 15 T 880 15 T 920 15 T 960 15 T 1000 15" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-dasharray="3 9"/></svg>
+
+  <section id="works">
+    <div class="sec-head"><span class="num">1</span><h2>最近在画什么</h2></div>
+    <div class="cards">
+      <article class="card wobble">
+        <div class="tape"></div>
+        <div class="pic">🦊</div>
+        <div class="body">
+          <h3>狐狸咖啡包装</h3>
+          <p>为独立咖啡品牌画的一对狐狸兄妹，用来区分深烘与浅烘。</p>
+          <div class="tags"><span>包装</span><span>IP</span></div>
+        </div>
+      </article>
+      <article class="card wobble">
+        <div class="tape"></div>
+        <div class="pic">🗺️</div>
+        <div class="body">
+          <h3>手绘城市地图</h3>
+          <p>把一座小城画进一张地图里：每栋房子都有自己的表情。</p>
+          <div class="tags"><span>插画</span><span>地图</span></div>
+        </div>
+      </article>
+      <article class="card wobble">
+        <div class="tape"></div>
+        <div class="pic">👾</div>
+        <div class="body">
+          <h3>App 空状态小人</h3>
+          <p>给 App 的每个空状态画一个「唉，什么都没有」的小人。</p>
+          <div class="tags"><span>UI插画</span><span>动效</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><span class="num">2</span><h2>关于我</h2></div>
+    <div class="about">
+      <div class="me wobble">
+        <div class="big">👧</div>
+        <p>迪迪 · 10 年插画经验<br>坐标杭州 · 云上办公</p>
+      </div>
+      <div class="bio">
+        <p>我从小就在课本空白处画画，长大后把这件事变成了工作。合作过的品牌从奶茶店到航空公司都有——唯一不变的是，每张图里都藏着一个只有眼尖的人才能发现的小彩蛋。</p>
+        <ul>
+          <li>插画 / 吉祥物 / IP 设计</li>
+          <li>产品插画与空状态设计</li>
+          <li>手绘地图与文创产品</li>
+          <li>工作坊：让不会画画的人也敢画</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 Doodle Di — 邮箱 <a href="mailto:di@doodledi.com">di@doodledi.com</a> · 所有涂鸦均为手绘（真的）</footer>
+</div>
+
+<script>
+  // 悬停时卡片上的线条「画出来」
+  document.querySelectorAll('.card').forEach(card=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 200 12');
+    svg.style.cssText='position:absolute;left:10%;top:-7px;width:80%;height:10px;pointer-events:none;opacity:0;transition:opacity .2s';
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M3 8 Q 50 2 100 7 T 197 4');
+    p.setAttribute('fill','none');p.setAttribute('stroke','#e4572e');p.setAttribute('stroke-width','3');p.setAttribute('stroke-linecap','round');
+    const len=230;p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+    svg.appendChild(p);card.appendChild(svg);
+    card.addEventListener('mouseenter',()=>{
+      svg.style.opacity=1;
+      p.style.transition='stroke-dashoffset .5s ease';p.style.strokeDashoffset=0;
+    });
+    card.addEventListener('mouseleave',()=>{
+      p.style.transition='none';p.style.strokeDashoffset=len;svg.style.opacity=0;
+    });
+  });
+
+  // 轻微随机抖动（手绘的不稳定感）
+  document.querySelectorAll('.card,.sticky').forEach((el,i)=>{
+    el.addEventListener('mouseenter',()=>{
+      el.style.animation='shake .3s ease';
+      setTimeout(()=>el.style.animation='',300);
+    });
+  });
+  const style=document.createElement('style');
+  style.textContent='@keyframes shake{25%{transform:rotate(-1.4deg) translateX(-1px)}75%{transform:rotate(1.2deg) translateX(1px)}}';
+  document.head.appendChild(style);
+</script>
+</body>
+</html>

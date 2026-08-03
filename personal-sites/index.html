@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 种风格 · 个人网站设计实验</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#0c0d10;
+    color:#e8e8ec;
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:54px 28px 90px}
+
+  header{padding:30px 0 50px;border-bottom:1px solid #23252c}
+  .kicker{font-size:12px;letter-spacing:.32em;color:#8b8f9c;text-transform:uppercase;margin-bottom:18px}
+  h1{font-size:clamp(34px,6vw,64px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+  h1 span{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .desc{max-width:640px;margin-top:18px;color:#a4a8b4;font-size:15px;line-height:1.9}
+
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin:34px 0 8px}
+  .filters button{background:transparent;border:1px solid #2c2f38;color:#8b8f9c;padding:8px 18px;font-size:13px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.2s}
+  .filters button:hover{color:#fff;border-color:#4d96ff}
+  .filters button.active{background:#4d96ff;border-color:#4d96ff;color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px}
+  .card{
+    position:relative;display:flex;flex-direction:column;justify-content:space-between;
+    border:1px solid #23252c;border-radius:16px;padding:22px;min-height:240px;
+    text-decoration:none;color:inherit;overflow:hidden;transition:.25s;background:#111318;
+  }
+  .card::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--ac);opacity:.85;transform:scaleX(0);transform-origin:left;transition:.3s}
+  .card:hover{transform:translateY(-5px);border-color:var(--ac);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .card:hover::before{transform:scaleX(1)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .card .num{font-size:12px;letter-spacing:.18em;color:#5b5f6b;font-variant-numeric:tabular-nums}
+  .card .arrow{font-size:18px;color:var(--ac);opacity:0;transform:translate(-6px,6px);transition:.25s}
+  .card:hover .arrow{opacity:1;transform:none}
+  .card h3{font-size:21px;font-weight:700;margin:26px 0 8px;letter-spacing:.01em}
+  .card .style{font-size:13px;color:var(--ac);font-weight:600;letter-spacing:.06em}
+  .card p{font-size:13px;color:#9a9eaa;line-height:1.75;margin-top:12px;flex:1}
+  .card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .card .tags span{font-size:11px;color:#8b8f9c;border:1px solid #2c2f38;padding:3px 10px;border-radius:999px}
+  .palette{display:flex;gap:6px;margin-top:18px}
+  .palette i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.15)}
+  .card .path{font-size:11px;color:#4b4f5a;margin-top:14px;font-family:Consolas,monospace}
+
+  footer{margin-top:60px;text-align:center;color:#5b5f6b;font-size:13px;line-height:2}
+  footer code{background:#1a1c22;padding:2px 8px;border-radius:6px;color:#9a9eaa}
+
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Personal Website Design Lab · 2026</div>
+    <h1>25 种风格，<br><span>25 种独立设计</span></h1>
+    <p class="desc">一套个人网站实验集合：每个站点拥有完全独立的布局系统、色彩体系、字体语言与交互方式——不是换肤，而是从零开始的设计。点击任意卡片打开对应站点。</p>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="active" data-f="all">全部 25</button>
+    <button data-f="minimal">极简 5</button>
+    <button data-f="retro">复古 7</button>
+    <button data-f="future">未来 5</button>
+    <button data-f="art">艺术 6</button>
+    <button data-f="nature">自然 2</button>
+    <button data-f="pro">专业 8</button>
+    <button data-f="experimental">实验 1</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    本地预览：在项目根目录运行 <code>python -m http.server 8000</code> 后访问 <code>http://localhost:8000</code><br>
+    每个站点都是单文件 HTML（内嵌 CSS/JS），可直接双击打开，也便于独立部署。
+  </footer>
+</div>
+
+<script>
+  const sites=[
+    {n:'01',t:'林一 · 独立设计师',s:'极简主义',d:'大留白 + 发丝线 + 超大空心字，克制到只剩必要。',tags:['极简'],ac:'#ff4d00',p:['#fafafa','#111111','#ff4d00'],path:'01-minimal'},
+    {n:'02',t:'NEON_GHOST · 数字艺术家',s:'赛博朋克',d:'霓虹故障字、透视网格地面、CRT 扫描线与悬停音效。',tags:['未来'],ac:'#00f0ff',p:['#07070d','#00f0ff','#ff00e5','#f6ff00'],path:'02-cyberpunk'},
+    {n:'03',t:'Evelyn Page · 作家',s:'复古打字机',d:'纸张纹理、红色装订线、打字机音效与逐字敲出的开场白。',tags:['复古'],ac:'#c0392b',p:['#f2ead8','#26221c','#c0392b'],path:'03-typewriter'},
+    {n:'04',t:'Sofia Ueno · 产品设计师',s:'新拟态 Neumorphism',d:'同色系双阴影的「软控件」，可玩的开关、滑杆与 3D 头像。',tags:['专业'],ac:'#6c9bff',p:['#e0e5ec','#a3b1c6','#6c9bff'],path:'04-neumorphism'},
+    {n:'05',t:'Aurora Chen · 品牌设计师',s:'玻璃拟态 Glassmorphism',d:'漂浮光斑、毛玻璃卡片、鼠标视差与渐变文字。',tags:['未来'],ac:'#a78bfa',p:['#7dd3fc','#c4b5fd','#f9a8d4','#fde68a'],path:'05-glassmorphism'},
+    {n:'06',t:'Studio Grid · 平面设计',s:'瑞士国际主义',d:'严格网格、超大无衬线、红黑蓝三色，按 G 键查看 12 栏网格。',tags:['极简','专业'],ac:'#e30613',p:['#f4f4f0','#111111','#e30613','#0d5cff'],path:'06-swiss'},
+    {n:'07',t:'Andy Boom · 波普艺术家',s:'波普艺术',d:'本戴点、漫画分格、爆炸星形与点击撒彩纸的互动。',tags:['艺术'],ac:'#ff2b2b',p:['#ffd200','#ff2b2b','#0038ff'],path:'07-popart'},
+    {n:'08',t:'森山静 · 陶艺家',s:'日式侘寂',d:'竖排导航、不对称错落、红印盖章动画与悬停「金缮」裂纹。',tags:['复古','自然'],ac:'#a64b2a',p:['#ede4d5','#b08d6a','#a64b2a'],path:'08-wabi-sabi'},
+    {n:'09',t:'Doodle Di · 插画师',s:'手绘涂鸦',d:'不规则圆角、便利贴、胶带与悬停「画出」线条的卡片。',tags:['艺术'],ac:'#e4572e',p:['#fbf6e8','#2b2b2b','#e4572e','#f4c531'],path:'09-handdrawn'},
+    {n:'10',t:'root@void · 系统工程师',s:'科幻终端',d:'一个真的可以敲命令的简历：help / whoami / skills / clear。',tags:['未来'],ac:'#33ff66',p:['#0a0f0a','#33ff66','#ffe66d'],path:'10-terminal'},
+    {n:'11',t:'陆远 · 特稿记者',s:'杂志编辑风格',d:'报头、多栏正文、首字下沉、引用块与阅读进度条。',tags:['专业','复古'],ac:'#a52318',p:['#faf7f1','#1c1a17','#a52318'],path:'11-editorial'},
+    {n:'12',t:'Marco Memphis · 视觉设计师',s:'孟菲斯',d:'几何撞色、扭曲线条、错位卡片，按 R 键让装饰图形搬家。',tags:['艺术'],ac:'#ff6b6b',p:['#f4f1e8','#ff6b6b','#4ecdc4','#ffe66d','#3b8ea5'],path:'12-memphis'},
+    {n:'13',t:'Adrien Noir · 品牌顾问',s:'暗黑奢华',d:'黑金配色、衬线字体、金色流光与「靠近才发光」的细节。',tags:['极简'],ac:'#c9a227',p:['#0c0c0c','#c9a227','#f0dfa8'],path:'13-darkluxury'},
+    {n:'14',t:'Willow Greene · 自然摄影师',s:'森系自然',d:'有机圆角、漂浮叶片、噪点质感，一键切换四季配色。',tags:['自然'],ac:'#5c7a43',p:['#1d3b2a','#5c7a43','#8fb06a','#c9b8a0'],path:'14-nature'},
+    {n:'15',t:'DATA·DEV · 数据分析师',s:'数据仪表盘',d:'侧边栏 + 统计卡 + 动态柱状图 + 仪表盘，纯 CSS/SVG 数据可视化。',tags:['专业','未来'],ac:'#22d3ee',p:['#0f172a','#22d3ee','#a78bfa','#a3e635'],path:'15-dashboard'},
+    {n:'16',t:'墨白 · 书画家',s:'东方水墨',d:'宣纸底色、竖排文字、笔触描画动画与逐字浮现的诗。',tags:['复古','艺术'],ac:'#9e2b25',p:['#f5f0e4','#1c1c1c','#9e2b25'],path:'16-inkwash'},
+    {n:'17',t:'8-BIT BOB · 独立游戏开发',s:'像素游戏',d:'Press Start 启动页、像素角色、8-bit 音效与金币收集。',tags:['未来','艺术'],ac:'#ffe000',p:['#0f0f23','#ff004d','#00e756','#ffe000','#29adff'],path:'17-pixel'},
+    {n:'18',t:'LENA FRAMES · 胶片摄影师',s:'胶片摄影',d:'上下黑边、齿孔胶片带、白边照片、颗粒与灯箱放大。',tags:['复古'],ac:'#b5302a',p:['#141414','#e9e2d2','#b5302a'],path:'18-film'},
+    {n:'19',t:'ARCH+ · 建筑事务所',s:'建筑蓝图',d:'蓝图网格、等距剖面、图纸图层开关与跟随鼠标的坐标读数。',tags:['专业','极简'],ac:'#9fd8ff',p:['#0b3d91','#e8f4ff','#9fd8ff'],path:'19-blueprint'},
+    {n:'20',t:'RAW · 前端开发',s:'粗野主义 Brutalism',d:'拒绝精致：跑马灯、表格简历、8px 硬阴影和「黑客模式」。',tags:['实验'],ac:'#ffd700',p:['#ffffff','#000000','#ffd700'],path:'20-brutalist'},
+    {n:'21',t:'方宋 · 字体设计师',s:'字体标本 · 思源宋体风',d:'超大字形、汉字墙、字重切换标本与多语言瓦片——致敬思源宋体发布页。',tags:['极简','专业'],ac:'#e4002b',p:['#fbfaf7','#191919','#e4002b'],path:'21-source-serif'},
+    {n:'22',t:'陈伟 · 数据科学家',s:'美国政府网站 · USWDS',d:'黑色官方横幅、蓝红配色、警报与文件表、可展开的「真伪辨别」栏——致敬美国联邦网站设计系统。',tags:['专业'],ac:'#005ea2',p:['#005ea2','#1b1b1b','#d83933','#f0f0f0'],path:'22-usgov'},
+    {n:'23',t:'张伟 · 个人门户',s:'中国政府网站',d:'红色头图、金色星徽、搜索栏、新闻列表、政策文件文号、字号切换与备案号页脚。',tags:['专业'],ac:'#c10000',p:['#c10000','#f5c84b','#f7f5f0','#1b1b1b'],path:'23-cngov'},
+    {n:'24',t:'王大为同志 · 个人档案',s:'苏联构成主义',d:'红旗红星、锤镰徽记、五年计划进度、红章档案与印刷海报式斜切构图。',tags:['复古','艺术'],ac:'#c8102e',p:['#c8102e','#f1e9d6','#1a1a1a','#d9a400'],path:'24-soviet'},
+    {n:'25',t:'李白 · 谪仙人',s:'唐代风雅 · 诗仙',d:'绢帛底色、竖排诗卷、云月意象、生平年表、六首传世名篇与上阳台帖墨迹。',tags:['复古','艺术'],ac:'#9e2b25',p:['#f4ead6','#2b2418','#9e2b25','#b8912f'],path:'25-libai'}
+  ];
+
+  const grid=document.getElementById('grid');
+  function render(filter){
+    grid.innerHTML=sites.filter(s=>filter==='all'||s.tags.includes(filter)).map(s=>`
+      <a class="card" href="${s.path}/index.html" style="--ac:${s.ac}">
+        <div class="top">
+          <span class="num">${s.n} / 20</span>
+          <span class="arrow">→</span>
+        </div>
+        <div>
+          <h3>${s.t}</h3>
+          <div class="style">${s.s}</div>
+          <p>${s.d}</p>
+          <div class="palette">${s.p.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+        </div>
+        <div>
+          <div class="tags">${s.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+          <div class="path">${s.path}/</div>
+        </div>
+      </a>`).join('');
+  }
+  render('all');
+
+  const filters=document.getElementById('filters');
+  filters.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      filters.querySelector('.active')?.classList.remove('active');
+      b.classList.add('active');
+      render(b.dataset.f);
+    });
+  });
+</script>
+</body>
+</html>

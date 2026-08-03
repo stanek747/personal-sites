@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCH+ — 建筑事务所</title>
+<style>
+  :root{
+    --blue:#0b3d91;
+    --line:#e8f4ff;
+    --cyan:#9fd8ff;
+    --paper:#0f4aa8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--blue);
+    color:var(--line);
+    font-family:"Consolas","Courier New",monospace;
+    overflow-x:hidden;
+  }
+  /* 蓝图网格 */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      linear-gradient(rgba(232,244,255,.09) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(232,244,255,.09) 1px,transparent 1px),
+      linear-gradient(rgba(232,244,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(232,244,255,.045) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+
+  .coords{position:fixed;right:14px;bottom:14px;font-size:11px;letter-spacing:.12em;color:var(--cyan);z-index:50;background:rgba(11,61,145,.7);padding:6px 12px;border:1px solid rgba(159,216,255,.5)}
+  .wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 30px 80px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:30px 0;border-bottom:2px solid var(--line)}
+  .logo{font-size:20px;font-weight:bold;letter-spacing:.08em}
+  .logo span{color:var(--cyan)}
+  nav{display:flex;gap:26px}
+  nav a{color:var(--line);text-decoration:none;font-size:13px;letter-spacing:.12em;padding:6px 0;border-bottom:1px dashed transparent}
+  nav a:hover{border-bottom-color:var(--cyan);color:var(--cyan)}
+
+  .hero{padding:60px 0 50px;position:relative}
+  .hero .sheet-no{font-size:11px;letter-spacing:.3em;color:var(--cyan);margin-bottom:16px}
+  .hero h1{font-size:clamp(36px,7vw,84px);letter-spacing:.04em;line-height:1.1;text-transform:uppercase}
+  .hero h1 .outline{color:transparent;-webkit-text-stroke:1.5px var(--line)}
+  .hero p{max-width:520px;margin-top:22px;font-size:14px;line-height:2;color:rgba(232,244,255,.82)}
+
+  .dim-row{display:flex;align-items:center;gap:8px;margin:20px 0;color:var(--cyan);font-size:11px;letter-spacing:.14em}
+  .dim-row .d-line{flex:1;height:0;border-top:1px dashed var(--cyan);position:relative}
+  .dim-row .d-line::before,.dim-row .d-line::after{content:'';position:absolute;top:-5px;width:9px;height:9px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+  .dim-row .d-line::before{left:0}.dim-row .d-line::after{right:0;transform:rotate(180deg)}
+
+  /* 等距建筑剖面 */
+  .iso-stage{display:flex;justify-content:center;padding:44px 0;position:relative}
+  .iso{position:relative;width:300px;height:220px}
+  .iso .face{position:absolute;border:2px solid var(--line);background:rgba(159,216,255,.08)}
+  .iso .top{left:0;top:0;width:212px;height:110px;transform:skewY(-24deg) scaleY(1.1);transform-origin:bottom left;background:rgba(232,244,255,.14)}
+  .iso .left{left:0;bottom:0;width:212px;height:120px;transform:skewY(24deg);transform-origin:bottom right;background:rgba(159,216,255,.06)}
+  .iso .right{right:0;bottom:0;width:212px;height:120px;transform:skewY(-24deg);transform-origin:bottom left;background:rgba(159,216,255,.10)}
+  .iso .door{position:absolute;bottom:0;left:90px;width:38px;height:66px;border:2px solid var(--cyan);background:rgba(159,216,255,.25);z-index:2}
+  .iso .win{position:absolute;width:26px;height:30px;border:2px solid var(--cyan);background:rgba(159,216,255,.18);z-index:2}
+  .iso .w1{left:140px;bottom:34px}
+  .iso .w2{left:190px;bottom:60px}
+  .iso .label{position:absolute;font-size:10px;letter-spacing:.14em;color:var(--cyan)}
+  .iso .l1{top:-18px;left:60px}.iso .l2{left:-18px;top:120px;transform:rotate(-90deg)}
+  .iso .l3{right:-58px;top:120px;transform:rotate(90deg)}
+
+  .stamp{position:absolute;right:10px;top:10px;border:3px double var(--cyan);color:var(--cyan);font-size:14px;letter-spacing:.2em;padding:12px 20px;transform:rotate(-8deg);opacity:.85}
+  .stamp small{display:block;font-size:9px;letter-spacing:.3em;text-align:center;margin-top:4px}
+
+  .layer-bar{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 16px}
+  .layer-bar button{background:transparent;border:2px solid var(--line);color:var(--line);font-family:inherit;font-size:12px;letter-spacing:.12em;padding:9px 18px;cursor:pointer;transition:.2s}
+  .layer-bar button:hover{background:rgba(232,244,255,.12)}
+  .layer-bar button.active{background:var(--line);color:var(--blue);font-weight:bold}
+
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+  .plan{border:2px solid var(--line);padding:22px;position:relative;background:rgba(232,244,255,.03);transition:.25s}
+  .plan:hover{background:rgba(159,216,255,.07)}
+  .plan .pno{position:absolute;top:-12px;left:14px;background:var(--blue);padding:0 10px;font-size:11px;letter-spacing:.2em;color:var(--cyan)}
+  .plan h3{font-size:15px;letter-spacing:.1em;margin-bottom:8px}
+  .plan .desc{font-size:11px;color:rgba(232,244,255,.7);line-height:1.9}
+  .plan .drawing{height:90px;border:1px dashed rgba(232,244,255,.4);margin:16px 0 10px;position:relative}
+  .plan .scale{font-size:10px;color:var(--cyan);letter-spacing:.12em}
+
+  .specs{margin-top:60px;border:2px solid var(--line)}
+  .specs .shead{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:2px solid var(--line);font-size:12px;letter-spacing:.2em;background:rgba(232,244,255,.07)}
+  .specs .srow{display:grid;grid-template-columns:220px 1fr 90px;gap:10px;padding:12px 20px;border-bottom:1px solid rgba(232,244,255,.18);font-size:12px;align-items:center}
+  .specs .srow:last-child{border-bottom:none}
+  .specs .srow .label{color:var(--cyan)}
+  .specs .srow .val{color:var(--line)}
+  .specs .srow .code{text-align:right;color:rgba(232,244,255,.6);font-size:10px}
+
+  .contact{margin-top:60px;display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line)}
+  .contact div{padding:30px;border-right:2px solid var(--line);text-align:center}
+  .contact div:last-child{border-right:none}
+  .contact .k{font-size:10px;letter-spacing:.3em;color:var(--cyan);margin-bottom:10px}
+  .contact .v{font-size:14px;letter-spacing:.08em}
+
+  footer{margin-top:50px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;color:rgba(232,244,255,.6);padding-top:20px;border-top:2px solid var(--line)}
+
+  @media(max-width:840px){
+    .plans{grid-template-columns:1fr}
+    .contact{grid-template-columns:1fr}
+    .contact div{border-right:none;border-bottom:2px solid var(--line)}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="coords" id="coords">X: 0.00 · Y: 0.00</div>
+<div class="wrap">
+  <header>
+    <div class="logo">ARCH<span>+</span> STUDIO</div>
+    <nav>
+      <a href="#plans">图纸</a>
+      <a href="#specs">规格</a>
+      <a href="#contact">联络</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="sheet-no">SHEET 01 / 06 — 事务所简介 — SCALE 1:1</div>
+    <h1>ARCH<span class="outline">+</span><br>建筑与结构</h1>
+    <p>ARCH+ 成立于 2011 年，是一间研究「结构如何成为诗意」的建筑事务所。我们画过最细的楼梯扶手，也算过最长的悬挑梁。图纸是我们的语言——准确、清晰、可以施工。</p>
+  </section>
+
+  <div class="dim-row"><span>总长 42.600 M</span><div class="d-line"></div><span>总宽 18.900 M</span></div>
+
+  <div class="iso-stage">
+    <div class="iso">
+      <div class="top"></div><div class="left"></div><div class="right"></div>
+      <div class="door"></div><div class="win w1"></div><div class="win w2"></div>
+      <span class="label l1">屋顶标高 +24.600</span>
+      <span class="label l2">南立面</span>
+      <span class="label l3">东立面</span>
+    </div>
+    <div class="stamp">APPROVED<small>NO. 2026-071</small></div>
+  </div>
+
+  <div class="layer-bar" id="layerBar">
+    <button class="active" data-layer="all">全部</button>
+    <button data-layer="structure">结构</button>
+    <button data-layer="mep">机电</button>
+    <button data-layer="finish">饰面</button>
+  </div>
+
+  <section id="plans">
+    <div class="plans" id="planGrid">
+      <article class="plan" data-l="structure">
+        <span class="pno">A-101</span>
+        <h3>结构平面</h3>
+        <p class="desc">钢筋混凝土框架 · 柱网 8.4m × 8.4m · 楼板 180mm</p>
+        <div class="drawing" style="background:
+          repeating-linear-gradient(0deg,transparent 0 18px,rgba(232,244,255,.3) 18px 19px),
+          repeating-linear-gradient(90deg,transparent 0 18px,rgba(232,244,255,.3) 18px 19px)"></div>
+        <span class="scale">SCALE 1:100</span>
+      </article>
+      <article class="plan" data-l="mep">
+        <span class="pno">M-204</span>
+        <h3>机电综合</h3>
+        <p class="desc">暖通 + 给排水 + 电气桥架 · 净高控制 3.2m</p>
+        <div class="drawing" style="background:
+          radial-gradient(circle at 20px 20px,rgba(232,244,255,.4) 2px,transparent 2.5px) 0 0/40px 40px,
+          repeating-linear-gradient(45deg,transparent 0 14px,rgba(232,244,255,.25) 14px 16px)"></div>
+        <span class="scale">SCALE 1:100</span>
+      </article>
+      <article class="plan" data-l="finish">
+        <span class="pno">A-305</span>
+        <h3>饰面索引</h3>
+        <p class="desc">清水混凝土 / 柚木格栅 / 水磨石地面 · 色号见 05 页</p>
+        <div class="drawing" style="background:
+          linear-gradient(45deg,rgba(232,244,255,.28) 25%,transparent 25% 75%,rgba(232,244,255,.28) 75%) 0 0/26px 26px"></div>
+        <span class="scale">SCALE 1:50</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <div class="shead"><span>技术规格表</span><span>SPECIFICATION</span></div>
+    <div class="srow"><span class="label">结构体系</span><span class="val">钢筋混凝土框架 + 钢结构屋盖</span><span class="code">STR-01</span></div>
+    <div class="srow"><span class="label">建筑高度</span><span class="val">24.600 m（地上 6 层，地下 1 层）</span><span class="code">ARC-02</span></div>
+    <div class="srow"><span class="label">绿色标准</span><span class="val">LEED 金级 · 光伏屋面 320kWp</span><span class="code">ENV-03</span></div>
+    <div class="srow"><span class="label">抗震设防</span><span class="val">8 度 0.30g · 重点设防类</span><span class="code">STR-04</span></div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div><div class="k">办公地址</div><div class="v">上海 · 徐汇 · 衡山路 8 号</div></div>
+    <div><div class="k">邮箱</div><div class="v">studio@archplus.cn</div></div>
+    <div><div class="k">电话</div><div class="v">+86 21 6431 0000</div></div>
+  </section>
+
+  <footer>
+    <span>ARCH+ STUDIO — 图纸编号 2026-071</span>
+    <span>本页所有尺寸以施工图为准 · 未经许可不得复制</span>
+  </footer>
+</div>
+
+<script>
+  // 坐标读取器（蓝图上的鼠标坐标）
+  const coords=document.getElementById('coords');
+  addEventListener('mousemove',e=>{
+    const x=((e.clientX/window.innerWidth)*42.6).toFixed(2);
+    const y=((1-e.clientY/window.innerHeight)*24.6).toFixed(2);
+    coords.textContent=`X: ${x} M · Y: ${y} M`;
+  },{passive:true});
+
+  // 图层切换
+  const bar=document.getElementById('layerBar');
+  bar.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      bar.querySelector('.active')?.classList.remove('active');
+      b.classList.add('active');
+      const layer=b.dataset.layer;
+      document.querySelectorAll('.plan').forEach(p=>{
+        const show=layer==='all'||p.dataset.l===layer;
+        p.style.display=show?'':'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

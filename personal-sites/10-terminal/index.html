@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>root@void — 系统工程师</title>
+<style>
+  :root{
+    --bg:#0a0f0a;
+    --green:#33ff66;
+    --dim:#1f7a3a;
+    --text:#9dffb8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--green);
+    font-family:"Consolas","Courier New",monospace;
+    font-size:15px;
+    min-height:100vh;
+    text-shadow:0 0 6px rgba(51,255,102,.35);
+  }
+  /* CRT 扫描线 + 轻微荧光 */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+  .screen{max-width:900px;margin:0 auto;padding:34px 28px 60px;position:relative;z-index:2}
+
+  .titlebar{display:flex;justify-content:space-between;border:1px solid var(--dim);border-bottom:none;padding:10px 16px;font-size:13px;color:var(--text);background:rgba(31,122,58,.08)}
+  .titlebar .dots span{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:-1px}
+  .titlebar .dots span:nth-child(1){background:#ff5f56}.titlebar .dots span:nth-child(2){background:#ffbd2e}.titlebar .dots span:nth-child(3){background:#27c93f}
+  .term{border:1px solid var(--dim);padding:30px 26px;min-height:70vh;line-height:1.75;overflow:hidden}
+
+  .ascii{color:var(--text);font-size:13px;line-height:1.25;margin-bottom:24px;white-space:pre;user-select:none}
+
+  .line{margin-bottom:4px;white-space:pre-wrap;word-break:break-all}
+  .prompt{color:var(--text)}
+  .prompt .host{color:var(--dim)}
+  .prompt .path{color:#ffe66d}
+  .prompt .dollar{color:var(--green);font-weight:bold}
+  .input-line{display:flex;align-items:center;margin:18px 0 4px}
+  .input-line .prompt{margin-right:8px}
+  #cmd{flex:1;background:transparent;border:none;outline:none;color:var(--green);font-family:inherit;font-size:15px;caret-color:transparent}
+  #cmd::placeholder{color:var(--dim)}
+  .block-cursor{display:inline-block;width:10px;height:18px;background:var(--green);animation:blink 1s steps(1) infinite;vertical-align:-3px}
+  @keyframes blink{50%{opacity:0}}
+
+  .out{color:var(--text)}
+  .out b{color:var(--green);font-weight:normal}
+  .out .dim{color:var(--dim)}
+  .out table{border-collapse:collapse;margin:10px 0}
+  .out td{padding:3px 22px 3px 0;border-bottom:1px dotted rgba(51,255,102,.25)}
+  .bar{display:inline-block;height:10px;background:var(--green);box-shadow:0 0 8px rgba(51,255,102,.6);vertical-align:middle}
+  .err{color:#ff5f56}
+  .ok{color:#ffe66d}
+
+  .help-grid{display:grid;grid-template-columns:150px 1fr;row-gap:6px;margin:10px 0}
+  .help-grid .c{color:#ffe66d}
+
+  .hint{border-top:1px solid var(--dim);margin-top:30px;padding-top:14px;font-size:12px;color:var(--dim)}
+  @media(max-width:720px){
+    .ascii{font-size:9px}
+    .screen{padding:16px 10px 40px}
+    .term{padding:18px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="titlebar">
+    <span>root@void — bash — 84×28</span>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+  <div class="term" id="term">
+    <pre class="ascii">        _   _ _____ ___    ____   _____  ____
+       | | | | ____/ _ \  / __ \ / _ \ \/ /\ \
+       | |_| |  _|| | | |/ / _\` | | | \  /  \ \
+       |  _  | |__| |_| | | (_| | |_| /  \   | |
+       |_| |_|_____|\___/ \ \__,_|\___/_/\_\  | |
+                          \____/              /_/</pre>
+    <div class="line"><span class="dim"># 你好，我是 void。系统工程师 / 开源维护者 / 自动化爱好者。</span></div>
+    <div class="line"><span class="dim"># 输入 help 查看可用命令 ↓</span></div>
+    <div class="input-line">
+      <span class="prompt"><span class="host">visitor@void</span>:<span class="path">~</span><span class="dollar">$</span></span>
+      <input id="cmd" autocomplete="off" spellcheck="false" placeholder="type a command...">
+      <span class="block-cursor"></span>
+    </div>
+  </div>
+  <div class="hint">[ TAB ] 补全命令 &nbsp;·&nbsp; [ ↑/↓ ] 历史 &nbsp;·&nbsp; 纯浏览器终端，无追踪</div>
+</div>
+
+<script>
+  const term=document.getElementById('term'),input=document.getElementById('cmd');
+  const banner=`<div class="line"><span class="dim">Last login: 2026-08-02 09:41 from asia/network</span></div>
+<div class="line"><span class="out">Welcome to my personal terminal. Try: <b>help</b>, <b>whoami</b>, <b>skills</b>, <b>projects</b>, <b>contact</b>, <b>about</b>, <b>clear</b></span></div>`;
+  const history=[];let hIdx=-1;
+
+  function addLine(html){const d=document.createElement('div');d.className='line';d.innerHTML=html;term.insertBefore(d,input.parentElement)}
+  function promptHTML(){return `<span class="prompt"><span class="host">visitor@void</span>:<span class="path">~</span><span class="dollar">$</span></span>`}
+  function echoPrompt(cmd){
+    addLine(`${promptHTML()}&nbsp; <span class="out">${escapeHtml(cmd)}</span>`);
+  }
+  function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+  const commands={
+    help(){
+      addLine(`<div class="out">可用命令：</div><div class="help-grid">
+        <span class="c">help</span><span>显示此帮助</span>
+        <span class="c">whoami</span><span>关于我</span>
+        <span class="c">skills</span><span>技能列表（带进度条）</span>
+        <span class="c">projects</span><span>开源与工作项目</span>
+        <span class="c">status</span><span>当前状态</span>
+        <span class="c">contact</span><span>联系方式</span>
+        <span class="c">clear</span><span>清屏</span></div>`);
+    },
+    whoami(){
+      addLine(`<div class="out">void — 系统工程师，从业 11 年。<br>
+        白天写基础设施，晚上写开源。维护 <b>3 个</b> 活跃开源项目，参与过 <b>2</b> 次大型故障救援（通宵的那种）。<br>
+        原则：<b>一切皆可自动化，除了喝咖啡。</b></div>`);
+    },
+    skills(){
+      const bars=[['Kubernetes',90],['Go',85],['Python',80],['Terraform',78],['网络/SRE',88]];
+      let h='<div class="out">SKILLS:</div><table>';
+      bars.forEach(([name,v])=>{
+        h+=`<tr><td>${name}</td><td><span class="bar" style="width:${v*2.2}px"></span> <span class="dim">${v}%</span></td></tr>`;
+      });
+      addLine(h+'</table>');
+    },
+    projects(){
+      addLine(`<div class="out">PROJECTS:
+        <table>
+          <tr><td><b>k8s-toolkit</b></td><td class="dim">集群运维工具箱</td><td class="ok">★ 2.1k</td></tr>
+          <tr><td><b>pipeline-runner</b></td><td class="dim">轻量 CI 执行器</td><td class="ok">★ 890</td></tr>
+          <tr><td><b>logstream</b></td><td class="dim">实时日志聚合</td><td class="ok">★ 1.4k</td></tr>
+          <tr><td><b>uptime-bot</b></td><td class="dim">群聊监控机器人</td><td class="ok">★ 320</td></tr>
+        </table></div>`);
+    },
+    status(){
+      addLine(`<div class="out"><span class="ok">[ONLINE]</span> 正在工作：高可用存储方案设计<br>
+        <span class="dim">uptime: 9 年 4 个月 · 咖啡摄入: 无法统计</span></div>`);
+    },
+    contact(){
+      addLine(`<div class="out">EMAIL: <b>void@sys.sh</b><br>GITHUB: <b>github.com/void-dev</b><br>KEYBASE: <b>void@keybase</b><br><span class="dim">PGP 指纹: 2C4A 9F31 ... （邮箱索取）</span></div>`);
+    },
+    clear(){term.querySelectorAll('.line').forEach(l=>{if(l!==input.parentElement.previousElementSibling&&!l.contains(input))l.remove()})},
+    sudo(){
+      addLine(`<div class="err">permission denied: 你不是 root。这台机器唯一 root 是我。</div>`);
+    }
+  };
+
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&input.value.trim()){
+      const raw=input.value.trim();
+      echoPrompt(raw);
+      const [cmd,...args]=raw.split(/\s+/);
+      const fn=commands[cmd.toLowerCase()]||(()=>addLine(`<div class="err">command not found: ${escapeHtml(cmd)} — 试试 help</div>`));
+      fn(args);
+      history.push(raw);hIdx=history.length;
+      input.value='';
+      term.scrollTop=term.scrollHeight;
+    }else if(e.key==='ArrowUp'){e.preventDefault();if(hIdx>0){hIdx--;input.value=history[hIdx]}}
+    else if(e.key==='ArrowDown'){e.preventDefault();if(hIdx<history.length-1){hIdx++;input.value=history[hIdx]}else{input.value='';hIdx=history.length}}
+    else if(e.key==='Tab'){e.preventDefault();suggest()}
+  });
+  function suggest(){
+    const list=Object.keys(commands).filter(c=>c.startsWith(input.value.toLowerCase()));
+    if(list.length===1){input.value=list[0];return}
+    if(list.length>1)addLine(`<div class="dim">${list.join('  ')}</div>`);
+  }
+  input.focus();
+  document.addEventListener('click',()=>input.focus());
+</script>
+</body>
+</html>

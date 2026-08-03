@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8-BIT BOB — 独立游戏开发者</title>
+<style>
+  :root{
+    --navy:#0f0f23;
+    --pink:#ff004d;
+    --green:#00e756;
+    --yellow:#ffe000;
+    --blue:#29adff;
+    --white:#fff;
+    --grey:#8a8a9e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--navy);
+    color:var(--white);
+    font-family:"Courier New",Consolas,monospace;
+    image-rendering:pixelated;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--pink)}
+
+  /* 启动遮罩 */
+  #start{position:fixed;inset:0;background:var(--navy);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;text-align:center;padding:20px}
+  #start h1{font-size:clamp(30px,7vw,72px);color:var(--yellow);text-shadow:4px 4px 0 var(--pink);letter-spacing:.05em}
+  #start .sub{color:var(--grey);font-size:13px;letter-spacing:.25em}
+  #start .blink{color:var(--green);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .game{display:none;max-width:1000px;margin:0 auto;padding:26px 18px 70px}
+  .game.on{display:block}
+
+  .hud{display:flex;justify-content:space-between;align-items:center;border:4px solid var(--white);background:var(--navy);padding:12px 18px;box-shadow:6px 6px 0 var(--pink)}
+  .hud .hp{color:var(--green)}
+  .hud .coins{color:var(--yellow)}
+  .hud .score{color:var(--blue)}
+
+  .pixel-title{font-size:clamp(36px,8vw,84px);color:var(--yellow);text-shadow:5px 5px 0 var(--pink),10px 10px 0 var(--navy);margin:46px 0 10px;letter-spacing:.04em}
+  .tagline{color:var(--grey);font-size:13px;letter-spacing:.2em;margin-bottom:44px}
+
+  /* 像素角色：用 box-shadow 网格画一颗心 */
+  .stage{display:flex;align-items:flex-end;gap:34px;margin:34px 0 10px;flex-wrap:wrap}
+  .pixel-heart{width:12px;height:12px;background:var(--pink);box-shadow:
+    12px 0 var(--pink),24px 0 var(--pink),36px 0 var(--pink),
+    48px 12px var(--pink),48px 24px var(--pink),48px 36px var(--pink),
+    36px 48px var(--pink),24px 60px var(--pink),12px 72px var(--pink),
+    0 84px var(--pink),-12px 96px var(--pink),
+    -12px 12px var(--pink),-24px 24px var(--pink),-24px 36px var(--pink),
+    -36px 48px var(--pink),-36px 60px var(--pink),-48px 72px var(--pink),-48px 84px var(--pink);
+    animation:bounce 1s steps(2) infinite}
+  @keyframes bounce{50%{transform:translateY(-10px)}}
+  .stage .info{font-size:12px;color:var(--grey);line-height:2;letter-spacing:.08em}
+
+  .controls{display:inline-block;background:var(--navy);border:3px solid var(--white);color:var(--white);padding:8px 14px;font-size:11px;letter-spacing:.15em;margin-bottom:46px}
+
+  .grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:30px}
+  .panel{border:4px solid var(--white);background:var(--navy);padding:22px;box-shadow:6px 6px 0 var(--blue);margin-bottom:30px}
+  .panel h2{font-size:17px;color:var(--green);letter-spacing:.12em;margin-bottom:16px;text-transform:uppercase}
+  .panel p{font-size:13px;color:#d8d8e8;line-height:2}
+  .panel p b{color:var(--yellow)}
+
+  .skills{list-style:none}
+  .skills li{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px}
+  .skills .name{width:110px;color:var(--white)}
+  .skills .bar{display:flex;gap:3px}
+  .skills .bar i{width:10px;height:18px;background:var(--grey)}
+  .skills .bar i.f{background:var(--green)}
+
+  .games{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+  .gbox{border:4px solid var(--white);background:var(--navy);padding:14px;box-shadow:5px 5px 0 var(--pink);transition:.15s}
+  .gbox:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--pink)}
+  .gbox .screen{height:130px;background:var(--navy);border:3px solid var(--grey);position:relative;margin-bottom:12px;image-rendering:pixelated}
+  .gbox .screen .p{position:absolute;width:10px;height:10px}
+  .gbox h3{font-size:14px;color:var(--yellow);letter-spacing:.1em}
+  .gbox .meta{font-size:11px;color:var(--grey);margin-top:6px;letter-spacing:.08em}
+
+  footer{margin-top:60px;border-top:3px solid var(--white);padding-top:18px;display:flex;justify-content:space-between;font-size:11px;color:var(--grey);letter-spacing:.1em}
+  footer a{color:var(--green)}
+
+  @media(max-width:820px){
+    .grid2{grid-template-columns:1fr}
+    .games{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>8-BIT BOB</h1>
+  <div class="sub">INDIE GAME DEV · 像素爱好者</div>
+  <div class="sub blink">▶ PRESS START / 点击开始</div>
+</div>
+
+<div class="game" id="game">
+  <div class="hud">
+    <span class="hp">HP ████████</span>
+    <span class="coins">COIN × <span id="coins">0</span></span>
+    <span class="score">HI-SCORE 00048210</span>
+  </div>
+
+  <h1 class="pixel-title">8-BIT BOB</h1>
+  <div class="tagline">用像素讲述故事 · 用代码制造快乐</div>
+
+  <div class="stage">
+    <div class="pixel-heart"></div>
+    <div class="info">
+      我是 Bob，独立游戏开发者。<br>
+      做了 12 年游戏：8 款上架，3 款获奖。<br>
+      现在专注做「小而完整」的像素游戏。
+    </div>
+  </div>
+
+  <div class="controls">[方向键] 移动角色 · [空格] 跳跃 · [C] 加金币</div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>当前进度</h2>
+      <p>正在开发 <b>《深空快递员》</b>：一款关于送快递的像素解谜游戏。飞船 = 纸箱，星系 = 街道，订单 = 责任。</p>
+      <p style="margin-top:12px">开发日志：<b>第 214 天</b> · 完成度 76% · 距离 Demo 发布还有 42 天</p>
+    </div>
+    <div class="panel">
+      <h2>技能点</h2>
+      <ul class="skills">
+        <li><span class="name">程序</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></li>
+        <li><span class="name">美术</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span></li>
+        <li><span class="name">音乐</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span></li>
+        <li><span class="name">叙事</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="color:var(--blue);letter-spacing:.12em;margin-top:20px">作品 SELECT</h2>
+  <div class="games">
+    <article class="gbox">
+      <div class="screen" style="background:#182a4a"><div class="p" style="background:var(--green);left:40px;top:60px;box-shadow:12px 0 var(--green),24px 0 var(--green),36px 12px var(--green),36px 24px var(--green),24px 36px var(--green),12px 36px var(--green)"></div></div>
+      <h3>方块勇者</h3>
+      <div class="meta">2024 · 动作 · STEAM 特别好评</div>
+    </article>
+    <article class="gbox">
+      <div class="screen" style="background:#20203a"><div class="p" style="background:var(--yellow);left:60px;top:40px;box-shadow:12px 0 var(--yellow),24px 12px var(--yellow),12px 24px var(--yellow),0 12px var(--yellow),36px 24px var(--yellow),36px 36px var(--yellow),48px 24px var(--yellow)"></div></div>
+      <h3>像素猫咖</h3>
+      <div class="meta">2022 · 模拟 · 治愈系</div>
+    </article>
+    <article class="gbox">
+      <div class="screen" style="background:#0f2b20"><div class="p" style="background:var(--pink);left:50px;top:70px;box-shadow:12px 0 var(--pink),24px 0 var(--pink),36px 12px var(--pink),24px 24px var(--pink),12px 24px var(--pink)"></div></div>
+      <h3>午夜花园</h3>
+      <div class="meta">2020 · 解谜 · 独立游戏节入围</div>
+    </article>
+  </div>
+
+  <footer>
+    <span>© 2026 8-BIT BOB — <a href="mailto:bob@pixel.games">bob@pixel.games</a></span>
+    <span>NOW PLAYING: Chiptune Radio 24/7</span>
+  </footer>
+</div>
+
+<script>
+  // START 界面
+  const start=document.getElementById('start'),game=document.getElementById('game');
+  function begin(){
+    start.style.display='none';
+    game.classList.add('on');
+    document.addEventListener('keydown',onKey);
+    beep(660,.08);
+  }
+  start.addEventListener('click',begin);
+
+  // 像素音效（WebAudio 方波）
+  let ctx;
+  function beep(freq,dur,type='square'){
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.06,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);
+    o.connect(g).connect(ctx.destination);
+    o.start();o.stop(ctx.currentTime+dur);
+  }
+
+  // 金币收集
+  let coins=0;
+  function onKey(e){
+    if(e.key==='c'||e.key==='C'){
+      coins++;document.getElementById('coins').textContent=coins;
+      beep(880+coins*40,.06);
+    }
+    if(e.key===' '){e.preventDefault();beep(520,.1,'triangle')}
+  }
+</script>
+</body>
+</html>

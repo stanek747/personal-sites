@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LENA FRAMES — 胶片摄影师</title>
+<style>
+  :root{
+    --bg:#141414;
+    --panel:#1c1c1c;
+    --paper:#e9e2d2;
+    --ink:#1a1a1a;
+    --muted:#9a948a;
+    --red:#b5302a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:Georgia,serif;
+    line-height:1.8;
+  }
+
+  /* 上下电影黑边 */
+  .letterbox::before,.letterbox::after{content:'';position:fixed;left:0;right:0;height:26px;background:#000;z-index:60}
+  .letterbox::before{top:0}.letterbox::after{bottom:0}
+
+  .wrap{max-width:980px;margin:0 auto;padding:70px 30px 90px}
+
+  header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #333;padding-bottom:18px}
+  header h1{font-size:clamp(26px,4vw,38px);letter-spacing:.14em;font-weight:400}
+  header h1 span{color:var(--red)}
+  .meta{font-family:"Courier New",monospace;font-size:11px;color:var(--muted);letter-spacing:.14em}
+
+  .lede{margin:44px 0 56px;font-style:italic;font-size:clamp(18px,2.6vw,26px);line-height:1.7;color:#d8d0c0;max-width:720px}
+
+  /* 胶片卷：齿孔 */
+  .film-strip{display:flex;flex-direction:column;gap:0;background:#000;border:1px solid #333;margin-bottom:40px}
+  .perforation{display:flex;justify-content:space-between;padding:8px 14px;background:#000}
+  .perforation i{width:26px;height:16px;background:#141414;border:1px solid #333;border-radius:3px}
+  .film-frames{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0 10px;background:#000}
+  .frame-cell{padding:0 3px;border-right:1px solid #222;cursor:pointer}
+  .frame-cell:last-child{border-right:none}
+  .frame-cell .ph{height:150px;background-size:cover;background-position:center;position:relative;transition:.3s}
+  .frame-cell:hover .ph{filter:brightness(1.25)}
+  .frame-cell .ph .idx{position:absolute;left:4px;top:4px;font-family:"Courier New",monospace;font-size:9px;color:#fff;background:rgba(0,0,0,.6);padding:1px 5px}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin:56px 0}
+  .photo{background:var(--paper);padding:14px 14px 12px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.55);transition:.35s;position:relative}
+  .photo:nth-child(2){transform:rotate(1.2deg)}
+  .photo:nth-child(3){transform:rotate(-1deg)}
+  .photo:hover{transform:rotate(0) scale(1.02);z-index:5}
+  .photo .print{height:210px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+  .photo .print::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.3));pointer-events:none}
+  .photo .print::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:overlay;pointer-events:none}
+  .photo .caption{font-size:13px;font-style:italic;padding-top:12px;display:flex;justify-content:space-between}
+  .photo .caption .stamp{font-family:"Courier New",monospace;font-size:10px;color:var(--red);font-style:normal;letter-spacing:.1em}
+  .photo .exif{font-family:"Courier New",monospace;font-size:10px;color:#777;margin-top:6px;letter-spacing:.08em}
+
+  .about{display:grid;grid-template-columns:1fr 1.4fr;gap:40px;border-top:1px solid #333;padding-top:44px}
+  .about .cam{font-size:120px;line-height:1;text-align:center}
+  .about p{font-size:15px;color:#cfc7b6;text-align:justify}
+  .about p b{color:var(--paper);font-weight:400}
+
+  .quote{border-left:2px solid var(--red);padding:20px 26px;margin:50px 0;font-style:italic;font-size:19px;color:#cfc7b6}
+  .quote cite{display:block;font-size:11px;font-style:normal;font-family:"Courier New",monospace;color:var(--muted);margin-top:12px;letter-spacing:.14em}
+
+  footer{display:flex;justify-content:space-between;font-family:"Courier New",monospace;font-size:11px;color:var(--muted);letter-spacing:.12em;border-top:1px solid #333;padding-top:20px}
+  footer a{color:var(--paper);text-decoration:none}
+  footer a:hover{color:var(--red)}
+
+  /* 灯箱 */
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:40px}
+  .lightbox.on{display:flex}
+  .lightbox .big{max-width:min(860px,92vw);max-height:72vh;border:10px solid var(--paper);box-shadow:0 20px 70px #000;background-size:cover;background-position:center;width:100%;height:100%}
+  .lightbox .cap{font-family:"Courier New",monospace;font-size:12px;color:var(--muted);letter-spacing:.14em}
+  .lightbox .close{position:absolute;top:50px;right:50px;font-size:30px;cursor:pointer;color:#fff}
+
+  @media(max-width:840px){
+    .gallery{grid-template-columns:1fr}
+    .film-frames{grid-template-columns:repeat(2,1fr)}
+    .about{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="letterbox">
+<div class="wrap">
+  <header>
+    <h1>LENA <span>FRAMES</span></h1>
+    <div class="meta">35mm FILM PHOTOGRAPHER — SINCE 2009</div>
+  </header>
+
+  <p class="lede">「我用 35mm 胶片记录城市与人的缝隙。每按一次快门，都是 1/125 秒的无可挽回。」</p>
+
+  <div class="film-strip">
+    <div class="perforation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="film-frames">
+      <div class="frame-cell" data-i="0"><div class="ph" style="background-image:linear-gradient(135deg,#c9a87c,#6f5436)"><span class="idx">IMG_0042</span></div></div>
+      <div class="frame-cell" data-i="1"><div class="ph" style="background-image:linear-gradient(135deg,#7f9a8f,#314a41)"><span class="idx">IMG_0043</span></div></div>
+      <div class="frame-cell" data-i="2"><div class="ph" style="background-image:linear-gradient(135deg,#a34f3f,#3c2620)"><span class="idx">IMG_0044</span></div></div>
+      <div class="frame-cell" data-i="3"><div class="ph" style="background-image:linear-gradient(135deg,#8d94a8,#2b3140)"><span class="idx">IMG_0045</span></div></div>
+    </div>
+    <div class="perforation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <section class="gallery">
+    <article class="photo">
+      <div class="print" style="background-image:linear-gradient(160deg,#d8b98e 0%,#b08a5a 45%,#5f4630 100%)"></div>
+      <div class="caption"><span>午后三点的巷口</span><span class="stamp">SHANGHAI</span></div>
+      <div class="exif">KODAK PORTRA 400 · f/2.8 · 1/250</div>
+    </article>
+    <article class="photo">
+      <div class="print" style="background-image:linear-gradient(170deg,#7fa3a0 0%,#41605c 50%,#1e3331 100%)"></div>
+      <div class="caption"><span>雨停之后的公交站</span><span class="stamp">TOKYO</span></div>
+      <div class="exif">FUJI SUPERIA 200 · f/4 · 1/125</div>
+    </article>
+    <article class="photo">
+      <div class="print" style="background-image:linear-gradient(150deg,#c2654f 0%,#8c3a2c 55%,#381712 100%)"></div>
+      <div class="caption"><span>红墙与等待</span><span class="stamp">LISBON</span></div>
+      <div class="exif">ILFORD HP5 · f/5.6 · 1/60</div>
+    </article>
+  </section>
+
+  <div class="quote">
+    按下快门的瞬间，我从不看取景器以外的世界。回来冲卷、晾干、放进观片器——那是双重的惊喜：先是不知道拍到了什么，然后发现拍到了什么。
+    <cite>— LENA FRAMES, 日记 2024.11</cite>
+  </div>
+
+  <section class="about">
+    <div class="cam">📷</div>
+    <div>
+      <p>你好，我是 Lena。过去十七年，我在四十多个城市按下过大约 <b>六万次</b> 快门。我用过很多相机，最爱的还是一台 1998 年的二手胶片单反——它有一处轻微漏光，而那道光，成了我照片的一部分。</p>
+      <p style="margin-top:16px">这里只展示一部分数码扫描件。如果你想看原片、买一张手工银盐放大，或约拍，可以给我写信。</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 LENA FRAMES · 所有照片均为真实拍摄（页面里的风景除外）</span>
+    <span><a href="mailto:lena@frames.film">lena@frames.film</a> · 点击照片可放大</span>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="close" id="closeLB">×</div>
+  <div class="big" id="bigImg"></div>
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+  // 灯箱：点击胶片帧或照片查看大图
+  const lb=document.getElementById('lightbox'),big=document.getElementById('bigImg'),cap=document.getElementById('lbCap');
+  const scenes=[
+    'linear-gradient(135deg,#c9a87c,#6f5436)','linear-gradient(135deg,#7f9a8f,#314a41)',
+    'linear-gradient(135deg,#a34f3f,#3c2620)','linear-gradient(135deg,#8d94a8,#2b3140)'
+  ];
+  const captions=[
+    'IMG_0042 — 巷口的猫，上海 2026.05','IMG_0043 — 雨后的车站，东京 2025.11',
+    'IMG_0044 — 红墙下的老人，里斯本 2024.09','IMG_0045 — 雾中的桥，旧金山 2024.03'
+  ];
+  function openLB(i){
+    big.style.backgroundImage=scenes[i];
+    cap.textContent=captions[i];
+    lb.classList.add('on');
+  }
+  document.querySelectorAll('.frame-cell,.photo .print').forEach((el,i)=>{
+    el.addEventListener('click',()=>openLB(el.closest('.photo')?3-i%3:el.dataset.i));
+  });
+  document.getElementById('closeLB').addEventListener('click',()=>lb.classList.remove('on'));
+  lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+
+  // 胶片颗粒轻微漂移
+  const prints=document.querySelectorAll('.print');
+  prints.forEach(p=>{
+    p.animate([{filter:'brightness(1)'},{filter:'brightness(1.04)'},{filter:'brightness(1)'}],{duration:6000,iterations:Infinity});
+  });
+</script>
+</body>
+</html>

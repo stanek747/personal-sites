@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evelyn Page — 打字机上的作家</title>
+<style>
+  :root{
+    --paper:#f2ead8;
+    --paper2:#e8ddc6;
+    --ink:#26221c;
+    --red:#c0392b;
+    --faint:#9a8f7a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.5),transparent 60%),
+      repeating-linear-gradient(0deg,transparent 0 3px,rgba(120,100,70,.025) 3px 4px),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Courier New","SimSun",monospace;
+    min-height:100vh;
+  }
+  .page{
+    max-width:840px;margin:56px auto;padding:72px 84px;
+    background:var(--paper);
+    box-shadow:0 2px 8px rgba(60,45,20,.15),0 18px 50px rgba(60,45,20,.12);
+    position:relative;
+    border:1px solid rgba(120,100,70,.25);
+  }
+  /* 左侧红色装订线与纸张孔洞 */
+  .page::before{content:'';position:absolute;left:36px;top:0;bottom:0;width:1px;background:var(--red);opacity:.55}
+  .page::after{content:'';position:absolute;left:14px;top:40px;bottom:40px;width:12px;
+    background:radial-gradient(circle at 6px 22px,var(--paper2) 3px,transparent 4px) repeat-y;
+    background-size:12px 44px;opacity:.9}
+
+  .masthead{border-bottom:3px double var(--ink);padding-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}
+  .masthead h1{font-size:34px;letter-spacing:.08em;font-weight:700}
+  .masthead .tag{font-size:12px;color:var(--faint);margin-top:4px}
+  .dateline{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);padding:10px 0;border-bottom:1px dashed var(--faint);letter-spacing:.12em;text-transform:uppercase}
+
+  .lede{margin:44px 0 30px;min-height:30px}
+  .lede .type-line{font-size:clamp(20px,3.4vw,30px);line-height:1.6;font-weight:700}
+  .lede .caret{display:inline-block;width:11px;height:1.15em;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(1) infinite;margin-left:2px}
+  @keyframes blink{50%{opacity:0}}
+
+  .excerpts{margin:40px 0}
+  .excerpt{padding:26px 0;border-bottom:1px dashed var(--faint)}
+  .excerpt:first-child{border-top:1px dashed var(--faint)}
+  .excerpt .title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .excerpt .title h2{font-size:18px;letter-spacing:.04em}
+  .excerpt .title span{font-size:11px;color:var(--faint)}
+  .excerpt p{font-size:14px;line-height:2;color:#4a4238}
+  .excerpt .more{display:inline-block;margin-top:14px;color:var(--red);font-size:12px;letter-spacing:.1em;text-decoration:none;border-bottom:1px dotted var(--red)}
+  .excerpt .more:hover{color:var(--ink);border-color:var(--ink)}
+
+  .typewriter-art{margin:36px 0;text-align:center;color:var(--faint);font-size:12px;line-height:1.35;user-select:none;white-space:pre}
+
+  .about{display:grid;grid-template-columns:1fr 1.4fr;gap:34px;padding:30px 0;border-top:3px double var(--ink)}
+  .about h3{font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;color:var(--red)}
+  .about p{font-size:14px;line-height:2}
+  .about ul{list-style:none;font-size:13px;line-height:2.2}
+  .about ul li::before{content:'[ ] ';color:var(--red)}
+
+  footer{margin-top:36px;padding-top:18px;border-top:1px dashed var(--faint);display:flex;justify-content:space-between;font-size:12px;color:var(--faint);letter-spacing:.1em}
+  footer a{color:var(--red);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  .keycap{position:fixed;right:34px;bottom:34px;background:var(--ink);color:var(--paper);padding:10px 16px;font-size:11px;letter-spacing:.14em;box-shadow:3px 3px 0 var(--red);z-index:20}
+
+  @media(max-width:760px){
+    .page{margin:16px;padding:48px 36px}
+    .page::before{left:18px}
+    .page::after{display:none}
+    .about{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div>
+      <h1>Evelyn Page</h1>
+      <div class="tag">作家 · 编辑 · 讲故事的人</div>
+    </div>
+    <div style="font-size:12px;text-align:right;color:var(--faint)">EST.<br>2013</div>
+  </header>
+
+  <div class="dateline">
+    <span>THE EVELYN GAZETTE — VOL. XIII</span>
+    <span id="date"></span>
+  </div>
+
+  <div class="lede">
+    <span class="type-line" id="typewriter"></span><span class="caret"></span>
+  </div>
+
+  <section class="excerpts">
+    <article class="excerpt">
+      <div class="title"><h2>《灯塔看守人的最后一封信》</h2><span>短篇小说 · 2025</span></div>
+      <p>潮水涨到第七次的时候，他终于读完了那封信。信纸被海风腌成了咸味，字迹在盐粒里慢慢褪色，像一座正在融化的灯塔……</p>
+      <a class="more" href="#">阅读全文 →</a>
+    </article>
+    <article class="excerpt">
+      <div class="title"><h2>《二十四小时书店》</h2><span>长篇 · 连载中</span></div>
+      <p>午夜十二点，书店的猫会准时跳到收银台上，用尾巴扫过那本永远翻到第 217 页的书。没有人记得是谁把它放上去的——包括店员自己……</p>
+      <a class="more" href="#">续读章节 →</a>
+    </article>
+    <article class="excerpt">
+      <div class="title"><h2>给年轻写作者的五封信</h2><span>随笔集 · 2024</span></div>
+      <p>第一封信：别急着修改。让错误先活一会儿，它们会告诉你故事真正想去的地方……</p>
+      <a class="more" href="#">拆开第一封信 →</a>
+    </article>
+  </section>
+
+  <div class="typewriter-art">_______________________________________________
+|   ______   ______     __     __   ______   ______   |
+|  |  __  | |  __  |   |  |   |  | |  __  | |  __  |  |
+|  | |__| | | |__| |   |  |   |  | | |__| | | |__| |  |
+|  |  __  | |  __  |   |  |   |  | |  __  | |  __  |  |
+|  |_|  |_| |_|  |_|   |__|   |__| |_|  |_| |_|  |_|  |
+|_______________________________________________|</div>
+
+  <section class="about">
+    <div>
+      <h3>About the author</h3>
+      <p>我住在海边小镇，用一台 1978 年的打字机写作。喜欢长句、雨天的咖啡馆，以及所有还没写完的故事。目前正在修改第三部长篇小说。</p>
+    </div>
+    <div>
+      <h3>Works in progress</h3>
+      <ul>
+        <li>长篇小说《退潮之前》— 草稿 40,000 字</li>
+        <li>短篇集《十二个夜晚》— 已完成 9 篇</li>
+        <li>编辑中：独立文学杂志《页码》</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 EVELYN PAGE — ALL RIGHTS RESERVED</span>
+    <span><a href="mailto:evelyn@page.ink">evelyn@page.ink</a></span>
+  </footer>
+</div>
+
+<div class="keycap" title="点击页面任何位置会听到打字机的声音">♪ TYPE</div>
+
+<script>
+  // 打字机效果
+  const sentences=[
+    '你好，我是 Evelyn——',
+    '我相信每个故事都值得被认真写下。',
+    '此刻正在写：关于灯塔、猫和退潮。',
+    '请随意翻阅下面这些文字。'
+  ];
+  const el=document.getElementById('typewriter');
+  let si=0,ci=0,deleting=false;
+  function tick(){
+    const cur=sentences[si];
+    el.textContent=cur.slice(0,ci);
+    if(!deleting){
+      if(ci<cur.length){ci++;setTimeout(tick,70)}
+      else{deleting=true;setTimeout(tick,2400)}
+    }else{
+      if(ci>0){ci--;setTimeout(tick,22)}
+      else{deleting=false;si=(si+1)%sentences.length;setTimeout(tick,500)}
+    }
+  }
+  tick();
+
+  // 打字机按键声（WebAudio）
+  let ctx;
+  document.addEventListener('click',()=>{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='square';o.frequency.value=140+Math.random()*80;
+    g.gain.setValueAtTime(.08,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.05);
+    o.connect(g).connect(ctx.destination);
+    o.start();o.stop(ctx.currentTime+.06);
+    const b=ctx.createOscillator(),gb=ctx.createGain();
+    b.type='sine';b.frequency.value=70;gb.gain.setValueAtTime(.12,ctx.currentTime);gb.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.03);
+    b.connect(gb).connect(ctx.destination);b.start();b.stop(ctx.currentTime+.04);
+  });
+
+  const d=new Date();
+  const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('date').textContent=`${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>林一 — 独立设计师</title>
+<style>
+  :root{
+    --paper:#fafafa;
+    --ink:#111;
+    --muted:#8a8a8a;
+    --hair:#e3e3e3;
+    --accent:#ff4d00;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font:300 16px/1.9 "Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 一条贯穿顶部的发丝线 —— 极简的标志性元素 */
+  .topline{position:fixed;inset:0 0 auto 0;height:1px;background:var(--ink);z-index:50}
+  .frame{max-width:960px;margin:0 auto;padding:0 48px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:42px 0 120px}
+  header .word{font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:var(--muted)}
+  header nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:32px;letter-spacing:.08em;transition:color .2s}
+  header nav a:hover{color:var(--accent)}
+
+  .hero{padding:40px 0 140px}
+  .hero .name{
+    font-size:clamp(64px,12vw,150px);
+    font-weight:200;
+    letter-spacing:-.02em;
+    line-height:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .hero .name .ln{overflow:hidden}
+  .hero .name .ln span{display:inline-block;transform:translateY(110%);animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero .name .ln:nth-child(2) span{animation-delay:.12s;color:var(--accent)}
+  @keyframes rise{to{transform:translateY(0)}}
+  .hero .role{
+    margin-top:40px;
+    font-size:18px;
+    max-width:440px;
+    color:var(--muted);
+  }
+  .hero .role strong{color:var(--ink);font-weight:500}
+  .hero .meta{
+    margin-top:80px;
+    display:flex;gap:48px;
+    font-size:12px;
+    letter-spacing:.15em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .hero .meta b{display:block;font-weight:500;color:var(--ink);font-size:14px;letter-spacing:.05em;text-transform:none;margin-top:6px}
+
+  section{padding:72px 0;border-top:1px solid var(--hair)}
+  .sec-label{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:56px}
+  .sec-label h2{font-size:14px;font-weight:500;letter-spacing:.3em;text-transform:uppercase}
+  .sec-label span{font-size:12px;color:var(--muted)}
+
+  .work-item{
+    display:grid;grid-template-columns:72px 1fr auto;
+    align-items:baseline;gap:24px;
+    padding:34px 8px;
+    border-top:1px solid var(--hair);
+    text-decoration:none;color:inherit;
+    transition:background .3s,padding .3s;
+  }
+  .work-item:last-child{border-bottom:1px solid var(--hair)}
+  .work-item:hover{background:#fff;padding-left:20px}
+  .work-item .yr{font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .work-item .t{font-size:clamp(20px,3vw,30px);font-weight:300;letter-spacing:.01em}
+  .work-item .arrow{color:var(--accent);font-size:22px;opacity:0;transform:translateX(-8px);transition:.3s}
+  .work-item:hover .arrow{opacity:1;transform:none}
+
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair)}
+  .service{background:var(--paper);padding:36px 28px;transition:background .3s}
+  .service:hover{background:#fff}
+  .service h3{font-size:15px;font-weight:500;margin-bottom:12px}
+  .service p{font-size:13px;color:var(--muted);line-height:1.8}
+  .service .num{display:block;font-size:11px;color:var(--accent);letter-spacing:.2em;margin-bottom:18px}
+
+  .about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:72px}
+  .about-grid p{font-size:clamp(18px,2.4vw,26px);font-weight:200;line-height:1.8}
+  .about-grid p em{font-style:normal;color:var(--accent)}
+  .facts{font-size:13px;color:var(--muted);line-height:2.2}
+  .facts b{display:block;color:var(--ink);font-weight:500;letter-spacing:.08em;margin-top:18px}
+
+  footer{padding:64px 0 90px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--ink)}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;font-size:14px}
+  footer .time{font-size:12px;color:var(--muted);letter-spacing:.2em}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s,transform .8s}
+  .reveal.on{opacity:1;transform:none}
+  @media(max-width:720px){
+    .frame{padding:0 24px}
+    header nav a{margin-left:18px}
+    .services{grid-template-columns:1fr}
+    .about-grid{grid-template-columns:1fr;gap:32px}
+    .hero .meta{flex-wrap:wrap;gap:20px}
+    .work-item{grid-template-columns:52px 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="topline"></div>
+
+<div class="frame">
+  <header>
+    <div class="word">Lin Yi<span style="color:var(--accent)">.</span></div>
+    <nav>
+      <a href="#work">工作</a>
+      <a href="#about">关于</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1 class="name">
+      <span class="ln"><span>林一</span></span>
+      <span class="ln"><span>Lin Yi.</span></span>
+    </h1>
+    <p class="role">独立 <strong>产品与视觉设计师</strong>。相信克制的力量——把设计做到只剩必要，再减去一点。</p>
+    <div class="meta">
+      <div>基于<b>上海</b></div>
+      <div>现开放<b>2026 Q4 项目</b></div>
+      <div>从业<b>9 年</b></div>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="sec-label"><h2>Selected Work</h2><span>2019 — 2026</span></div>
+    <a class="work-item reveal" href="#work">
+      <span class="yr">2026</span>
+      <span class="t">拾光 — 阅读应用重建</span>
+      <span class="arrow">→</span>
+    </a>
+    <a class="work-item reveal" href="#work">
+      <span class="yr">2024</span>
+      <span class="t">白帆 — 极简酒店品牌</span>
+      <span class="arrow">→</span>
+    </a>
+    <a class="work-item reveal" href="#work">
+      <span class="yr">2022</span>
+      <span class="t">Contour — 设计系统</span>
+      <span class="arrow">→</span>
+    </a>
+    <a class="work-item reveal" href="#work">
+      <span class="yr">2019</span>
+      <span class="t">无人区 — 展览视觉</span>
+      <span class="arrow">→</span>
+    </a>
+  </section>
+
+  <section id="about">
+    <div class="sec-label"><h2>About</h2><span>不装腔</span></div>
+    <div class="about-grid">
+      <p class="reveal">我做设计九年，最常被问到的问题是「还能不能再简单一点」。<em>答案几乎总是：可以。</em>我服务过 30 多个品牌与产品，擅长把复杂业务翻译成安静、清晰的界面。</p>
+      <div class="facts reveal">
+        服务内容
+        <b>产品设计</b>策略、流程、界面
+        <b>品牌视觉</b>标识、字体、版式
+        <b>设计系统</b>组件、规范、文档
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label"><h2>Services</h2><span>按项目计价</span></div>
+    <div class="services">
+      <div class="service reveal"><span class="num">01</span><h3>产品设计</h3><p>从问题定义到交付规范，覆盖 App / Web 全流程。</p></div>
+      <div class="service reveal"><span class="num">02</span><h3>品牌视觉</h3><p>用最少的元素建立可识别的视觉身份。</p></div>
+      <div class="service reveal"><span class="num">03</span><h3>设计咨询</h3><p>为团队提供评审、培训与设计策略支持。</p></div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <a href="mailto:hello@linyi.design">hello@linyi.design</a>
+    <div class="time" id="clock">—</div>
+  </footer>
+</div>
+
+<script>
+  // 极简的交互：滚动浮现 + 一只安静的时钟
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  const pad=n=>String(n).padStart(2,'0');
+  const tick=()=>{const d=new Date();document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+  tick();setInterval(tick,1000);
+  // 快捷键 C 切换高亮色，小小的彩蛋
+  document.addEventListener('keydown',e=>{
+    if(e.key==='c'||e.key==='C'){
+      const r=document.documentElement;
+      r.style.setProperty('--accent',r.style.getPropertyValue('--accent').trim()==='#ff4d00'?'#1d7aff':'#ff4d00');
+    }
+  });
+</script>
+</body>
+</html>

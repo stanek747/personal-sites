@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marco Memphis — 视觉设计师</title>
+<style>
+  :root{
+    --cream:#f4f1e8;
+    --coral:#ff6b6b;
+    --teal:#4ecdc4;
+    --sun:#ffe66d;
+    --blue:#3b8ea5;
+    --ink:#292f36;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* 随机漂浮的几何装饰 */
+  .deco{position:fixed;pointer-events:none;z-index:1}
+  .wrap{position:relative;z-index:3;max-width:1100px;margin:0 auto;padding:28px 24px 80px}
+
+  header{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:4}
+  .logo{background:var(--coral);color:#fff;padding:14px 22px;font-size:22px;font-weight:bold;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--ink)}
+  .logo i{font-style:normal;color:var(--sun)}
+  nav{display:flex;gap:10px}
+  nav a{text-decoration:none;color:var(--ink);font-weight:bold;font-size:16px;background:var(--teal);padding:11px 18px;border:3px solid var(--ink);transform:rotate(var(--r,0deg));transition:.15s}
+  nav a:nth-child(1){--r:-2deg}
+  nav a:nth-child(2){--r:1.5deg;background:var(--sun)}
+  nav a:nth-child(3){--r:-1deg;background:#fff}
+  nav a:hover{transform:rotate(0) scale(1.06)}
+
+  .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;margin-top:46px;align-items:center}
+  .hero h1{font-size:clamp(40px,7vw,84px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+  .hero h1 .sq{display:inline-block;background:var(--blue);color:#fff;padding:0 14px;transform:rotate(-2deg)}
+  .hero h1 .wavy{display:inline-block;color:var(--coral);text-decoration:underline;text-decoration-style:wavy;text-decoration-thickness:6px;text-underline-offset:8px}
+  .hero p{font-size:17px;line-height:1.8;margin:22px 0 30px;max-width:480px}
+  .btn{display:inline-block;background:var(--sun);border:3px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:bold;font-size:17px;padding:15px 28px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg);transition:.15s}
+  .btn:hover{transform:rotate(0) translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+
+  .hero-visual{position:relative;height:340px}
+  .hero-visual .card{position:absolute;width:190px;height:220px;border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:60px;box-shadow:8px 8px 0 var(--ink)}
+  .hero-visual .c1{background:var(--coral);transform:rotate(-8deg);top:0;left:10px}
+  .hero-visual .c2{background:var(--sun);transform:rotate(6deg);top:60px;left:170px}
+  .hero-visual .c3{background:var(--teal);transform:rotate(-4deg);top:16px;left:330px}
+  .hero-visual .c2 span{display:block;font-size:16px;color:var(--ink)}
+  .hero-visual .tri{position:absolute;right:30px;bottom:10px;width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-bottom:74px solid var(--blue)}
+  .hero-visual .dot{position:absolute;left:40px;bottom:16px;width:64px;height:64px;border-radius:50%;background:var(--coral);border:3px solid var(--ink)}
+  .hero-visual .sq2{position:absolute;right:120px;top:-24px;width:54px;height:54px;background:var(--sun);border:3px solid var(--ink);transform:rotate(14deg)}
+  .hero-visual .squiggle{position:absolute;left:150px;bottom:-14px}
+
+  section{margin-top:80px;position:relative}
+  .sec-title{display:inline-block;background:#fff;border:3px solid var(--ink);padding:14px 26px;font-size:26px;font-weight:900;transform:rotate(-1deg);margin-bottom:34px;box-shadow:6px 6px 0 var(--ink)}
+  .sec-title small{font-size:13px;color:var(--blue)}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+  .g-item{position:relative;border:3px solid var(--ink);background:#fff;padding:20px;box-shadow:8px 8px 0 rgba(41,47,54,.25);transition:.2s}
+  .g-item:nth-child(1){transform:rotate(-1.5deg);background:var(--sun)}
+  .g-item:nth-child(2){transform:rotate(1.2deg)}
+  .g-item:nth-child(3){transform:rotate(-1deg);background:var(--teal)}
+  .g-item:hover{transform:rotate(0) translateY(-8px)}
+  .g-item .art{height:190px;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden}
+  .g-item .art::after{content:'';position:absolute;width:70px;height:70px;border-radius:50%;background:var(--coral);opacity:.8;right:-18px;top:-18px;border:3px solid var(--ink)}
+  .g-item h3{font-size:19px;margin:16px 0 6px}
+  .g-item p{font-size:13px;line-height:1.7;font-family:Georgia,serif}
+
+  .banner{display:grid;grid-template-columns:2fr 1fr;gap:0;border:3px solid var(--ink);margin-top:80px;box-shadow:10px 10px 0 var(--ink)}
+  .banner .txt{background:#fff;padding:38px}
+  .banner .txt h2{font-size:30px;font-weight:900;margin-bottom:14px}
+  .banner .txt p{font-family:Georgia,serif;font-size:15px;line-height:1.8}
+  .banner .box{background:var(--blue);display:flex;align-items:center;justify-content:center;border-left:3px solid var(--ink)}
+  .banner .box .circle{width:130px;height:130px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:40px;animation:spin 10s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  footer{margin-top:70px;text-align:center;font-size:14px;font-weight:bold}
+  footer a{color:var(--blue)}
+
+  @media(max-width:840px){
+    .hero{grid-template-columns:1fr}
+    .hero-visual{height:300px;transform:scale(.9)}
+    .gallery{grid-template-columns:1fr}
+    .banner{grid-template-columns:1fr}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<svg class="deco" style="left:-30px;top:28%"><path d="M0 40 Q 40 0 80 40 T 160 40" fill="none" stroke="#3b8ea5" stroke-width="6"/></svg>
+<svg class="deco" style="right:20px;top:12%"><circle cx="18" cy="18" r="16" fill="#ff6b6b" stroke="#292f36" stroke-width="4"/></svg>
+<svg class="deco" style="right:-20px;bottom:20%"><rect x="0" y="0" width="60" height="60" fill="#ffe66d" stroke="#292f36" stroke-width="4" transform="rotate(18 30 30)"/></svg>
+
+<div class="wrap">
+  <header>
+    <div class="logo">MARCO <i>MEMPHIS</i></div>
+    <nav>
+      <a href="#works">作品</a>
+      <a href="#about">关于</a>
+      <a href="mailto:marco@memphis.design">联系</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>让设计<br>像 <span class="sq">游乐场</span><br>一样 <span class="wavy">好玩</span></h1>
+      <p>我是 Marco，孟菲斯风格的死忠粉。几何、撞色、扭来扭去的线条——我的设计不追求安静，追求「看到就想笑」。</p>
+      <a class="btn" href="#works">看看我的调色盘 →</a>
+    </div>
+    <div class="hero-visual">
+      <div class="card c1">🍩</div>
+      <div class="card c2">🕶<span>COOL?</span></div>
+      <div class="card c3">📻</div>
+      <div class="tri"></div>
+      <div class="dot"></div>
+      <div class="sq2"></div>
+      <svg class="squiggle" width="120" height="40" viewBox="0 0 120 40"><path d="M4 30 Q 16 8 30 24 T 58 20 T 84 26 T 116 14" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <section id="works">
+    <div class="sec-title">作品 <small>旋转跳跃不停歇</small></div>
+    <div class="gallery">
+      <article class="g-item">
+        <div class="art">🎤</div>
+        <h3>夜莺唱片封面</h3>
+        <p>为独立乐队设计的黑胶封面——圆点、波浪线和一个唱歌的麦克风。</p>
+      </article>
+      <article class="g-item">
+        <div class="art">🛋️</div>
+        <h3>沙发广告海报</h3>
+        <p>「坐在上面，你会开始想跳舞。」亮橙色的沙发海报。</p>
+      </article>
+      <article class="g-item">
+        <div class="art">🍧</div>
+        <h3>冰品包装系列</h3>
+        <p>八种口味八种几何图形，买齐可以拼一幅画。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="banner">
+      <div class="txt">
+        <h2>关于我 & 我的配色</h2>
+        <p>十年前在旧书摊捡到一本《孟菲斯：设计对抗平庸》，从此我的世界里充满了珊瑚红、薄荷绿和香蕉黄。我合作过唱片公司、咖啡品牌和博物馆，风格永远醒目，永远不无聊。</p>
+        <p style="margin-top:12px">配色来源：🍊 珊瑚橙 · 🍃 薄荷绿 · 🍌 香蕉黄 · 🌊 海蓝</p>
+      </div>
+      <div class="box"><div class="circle">✦</div></div>
+    </div>
+  </section>
+
+  <footer>© 2026 Marco Memphis — <a href="mailto:marco@memphis.design">marco@memphis.design</a> · 页面上的几何图形会随机搬家（按 R 试试）</footer>
+</div>
+
+<script>
+  // R 键：打乱装饰图形的位置
+  document.addEventListener('keydown',e=>{
+    if(e.key==='r'||e.key==='R'){
+      const decos=document.querySelectorAll('.deco');
+      decos.forEach(d=>{
+        const x=Math.random()*86+2,y=Math.random()*88+4;
+        d.style.left=`${x}%`;d.style.top=`${y}%`;
+        d.style.transform=`rotate(${Math.random()*40-20}deg)`;
+      });
+    }
+  });
+
+  // 卡片轻轻浮动（孟菲斯的不安分）
+  const cards=document.querySelectorAll('.g-item');
+  cards.forEach((c,i)=>{
+    c.style.animation=`floaty ${2.4+i*.6}s ease-in-out ${i*.3}s infinite`;
+  });
+  const st=document.createElement('style');
+  st.textContent='@keyframes floaty{50%{transform:rotate(var(--r,0)) translateY(-8px)}}';
+  document.head.appendChild(st);
+</script>
+</body>
+</html>

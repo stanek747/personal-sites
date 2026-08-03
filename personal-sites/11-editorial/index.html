@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LONGFORM — 记者手记</title>
+<style>
+  :root{
+    --paper:#faf7f1;
+    --ink:#1c1a17;
+    --red:#a52318;
+    --muted:#6f675c;
+    --rule:#d8d0c2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,"Songti SC","SimSun",serif;
+    line-height:1.85;
+  }
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--red);width:0;z-index:99}
+  .sheet{max-width:880px;margin:0 auto;padding:0 30px 90px}
+
+  .masthead{text-align:center;padding:44px 0 20px;border-bottom:3px double var(--ink)}
+  .masthead .name{font-size:clamp(30px,5vw,48px);font-weight:700;letter-spacing:.12em}
+  .masthead .tagline{font-size:12px;letter-spacing:.35em;color:var(--muted);margin-top:8px;text-transform:uppercase}
+  .issue-bar{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--rule);text-transform:uppercase}
+
+  .article{padding-top:44px}
+  .kicker{font-size:12px;letter-spacing:.3em;color:var(--red);text-transform:uppercase;font-weight:bold;font-family:"Helvetica Neue",Arial,sans-serif}
+  h1.title{font-size:clamp(30px,5.4vw,54px);line-height:1.18;margin:16px 0 10px;font-weight:700;letter-spacing:-.01em}
+  .dek{font-size:18px;font-style:italic;color:var(--muted);margin-bottom:26px;line-height:1.6}
+  .byline{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;font-family:"Helvetica Neue",Arial,sans-serif}
+  .byline b{color:var(--ink)}
+
+  .body{margin-top:34px;display:grid;grid-template-columns:1fr 190px;gap:44px}
+  .copy{font-size:17px;color:#2b2722}
+  .copy p{margin-bottom:24px;text-align:justify}
+  .copy p:first-of-type::first-letter{
+    font-size:64px;float:left;line-height:.85;padding:6px 12px 0 0;color:var(--red);font-weight:700;
+  }
+  .copy h2{font-size:22px;margin:38px 0 14px;font-weight:700}
+  .copy .pullquote{margin:34px 0;padding:24px 0 24px 30px;border-left:3px solid var(--red);font-size:22px;font-style:italic;line-height:1.5;color:#4a4238}
+  .copy .pullquote cite{display:block;font-size:12px;font-style:normal;color:var(--muted);margin-top:10px;text-transform:uppercase;letter-spacing:.14em}
+  .copy blockquote.epigraph{margin:34px 0;text-align:center;font-style:italic;color:var(--muted);font-size:15px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px}
+  .copy figure{margin:36px 0}
+  .copy figure .art{height:300px;display:flex;align-items:flex-end;padding:16px;color:rgba(255,255,255,.85);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+  .copy figcaption{font-size:12px;color:var(--muted);padding-top:10px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+  .copy figcaption em{font-style:normal;color:var(--red)}
+
+  .rail{font-size:13px;color:var(--muted)}
+  .rail .box{border:1px solid var(--rule);padding:18px;margin-bottom:24px}
+  .rail .box h3{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);margin-bottom:12px;font-family:"Helvetica Neue",Arial,sans-serif}
+  .rail .box li{list-style:none;padding:8px 0;border-bottom:1px dashed var(--rule)}
+  .rail .box li:last-child{border-bottom:none}
+  .rail .quote{font-style:italic;font-size:14px;line-height:1.7}
+  .rail .ad{border:2px solid var(--ink);text-align:center;padding:26px 14px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+
+  .endmark{text-align:center;margin:50px 0 20px;font-size:14px;color:var(--red)}
+  .related{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule)}
+  .related a{padding:26px 18px;border-right:1px solid var(--rule);text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+  .related a:last-child{border-right:none}
+  .related a:hover{background:#fff}
+  .related span{display:block;font-size:10px;letter-spacing:.2em;color:var(--red);text-transform:uppercase;margin-bottom:10px;font-family:"Helvetica Neue",Arial,sans-serif}
+  .related b{font-size:15px;line-height:1.5;display:block}
+  .related small{color:var(--muted);display:block;margin-top:8px;font-size:12px}
+
+  footer{margin-top:44px;text-align:center;font-size:12px;color:var(--muted);border-top:3px double var(--ink);padding-top:24px;letter-spacing:.12em}
+
+  @media(max-width:760px){
+    .body{grid-template-columns:1fr}
+    .rail{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .related{grid-template-columns:1fr}
+    .related a{border-right:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="sheet">
+  <header class="masthead">
+    <div class="name">THE LONGFORM</div>
+    <div class="tagline">人物 · 现场 · 长篇报道</div>
+  </header>
+  <div class="issue-bar">
+    <span>第 42 期 — 2026 年 8 月</span>
+    <span>作者主页：<b style="color:var(--ink)">陆远</b></span>
+    <span>阅读时长 <span id="readtime">—</span></span>
+  </div>
+
+  <article class="article">
+    <div class="kicker">现场 · 第一人称</div>
+    <h1 class="title">在最后一班绿皮火车上，遇见一座城市的黄昏</h1>
+    <p class="dek">这趟列车明年就要停运了。我在车上待了三天两夜，听乘客讲他们与这条铁路之间的事。</p>
+    <div class="byline">
+      <span>作者 <b>陆远</b></span>
+      <span>摄影 编辑部</span>
+      <span>2026.08.02</span>
+    </div>
+
+    <div class="body">
+      <div class="copy">
+        <p>凌晨四点四十，站台只有一盏白炽灯。绿皮车 6063 次列车静静趴在铁轨上，像一只睡着的旧鲸。检票员老周在这里工作了二十九年，他说这趟车是「县城之间最慢的快递」，送过鸡苗、录取通知书，也送过一整代人外出打工的行李。</p>
+
+        <p>车厢里的空气混合着泡面味和铁锈味，我找到靠窗的座位。对面坐着一个抱保温桶的老奶奶，她说桶里是给城里孙子带的咸鸭蛋，「腌了四十五天，赶得上他开学。」</p>
+
+        <p>列车启动时，天还没亮。窗外先是黑黢黢的田野，然后是灯光稀疏的镇子，再然后，是渐渐亮起来的、灰蓝色的群山。有人开始烧水泡茶，有人用手机外放戏曲，有人趴在桌上，枕着自己的帽子睡着了。这趟慢车从不催人。</p>
+
+        <p>老周告诉我，这趟车平均时速四十五公里，「比高铁慢十倍，但高铁不经过那些只有三户人家的小站。」过去十几年，沿线小站一个个关停，只剩下这条路，还固执地把散落山间的村镇缝在一起。</p>
+
+        <div class="pullquote">「高铁让我们到达得更快，但这趟车让我们出发得更从容。」<cite>—— 列车员老周</cite></div>
+
+        <h2>车上的人</h2>
+        <p>第二天的乘客里，有一个背着画板的少年，每到一个站就画一张速写。他说自己考上了省城的大学，「画完这条线，就去报到。」还有一个卖山货的大叔，手机里存着几十个老主顾的电话，全是沿途站点的菜贩子。「火车到站，我货就到了，比快递还准。」</p>
+
+        <figure>
+          <div class="art" style="background:linear-gradient(135deg,#4a4036,#8a7258 55%,#c9a87c)">绿皮车 6063 · 秦岭区间 · 清晨六点</div>
+          <figcaption><em>上图</em> — 列车驶入山谷时，车厢里的光会变成金色。</figcaption>
+        </figure>
+
+        <h2>最后一站</h2>
+        <p>第三天傍晚，列车到达终点。下车的乘客不多，每个人都回头看了看这趟车。老周站在车门口，像过去二十九年里每一天那样，目送最后一个人走下踏板。明年这趟车就要停运了，他申请了转岗，但还没想好要不要去。</p>
+
+        <p>「车会停，路还在。」他说，「总有慢下来的人，需要一条慢下来的路。」</p>
+
+        <blockquote class="epigraph">—— 6063 次列车，全程 306 公里，票价 21.5 元，感谢相遇。</blockquote>
+
+        <div class="endmark">◆</div>
+      </div>
+
+      <aside class="rail">
+        <div class="box">
+          <h3>关于作者</h3>
+          <p class="quote">陆远，特稿记者，关注城乡变迁与普通人的宏大时刻。曾获 2023 年度深度报道奖。</p>
+        </div>
+        <div class="box">
+          <h3>本期刊物</h3>
+          <ul>
+            <li>县城咖啡馆的三年实验</li>
+            <li>渔港最后的守夜人</li>
+            <li>一座古桥的数字化修复</li>
+          </ul>
+        </div>
+        <div class="ad">广告位<br>招 聘 特 稿 记 者</div>
+      </aside>
+    </div>
+  </article>
+
+  <section class="related">
+    <a href="#"><span>上一篇</span><b>县城咖啡馆的三年实验</b><small>第 41 期</small></a>
+    <a href="#"><span>栏目</span><b>人物现场</b><small>每周四更新</small></a>
+    <a href="#"><span>下一篇</span><b>渔港最后的守夜人</b><small>第 43 期</small></a>
+  </section>
+
+  <footer>© 2026 THE LONGFORM — 陆远 · 联系：<span style="color:var(--red)">luyuan@longform.cn</span></footer>
+</div>
+
+<script>
+  // 阅读进度条
+  const bar=document.getElementById('progress');
+  addEventListener('scroll',()=>{
+    const h=document.documentElement;
+    bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  },{passive:true});
+
+  // 估算阅读时长：按中文字符数
+  const text=document.querySelector('.copy').innerText;
+  const minutes=Math.max(1,Math.round(text.length/420));
+  document.getElementById('readtime').textContent=`约 ${minutes} 分钟`;
+
+  // 首段下沉字母已用 CSS，这里给图注一个温和的淡入
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.style.transition='opacity 1s';e.target.style.opacity=1;io.unobserve(e.target)}
+  }),{threshold:.3});
+  document.querySelectorAll('figure').forEach(f=>{f.style.opacity=0;io.observe(f)});
+</script>
+</body>
+</html>

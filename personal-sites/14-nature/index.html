@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Willow Greene — 自然摄影师</title>
+<style>
+  :root{
+    --deep:#1d3b2a;
+    --moss:#5c7a43;
+    --leaf:#8fb06a;
+    --earth:#c9b8a0;
+    --cream:#f2efe6;
+    --berry:#a34a3a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--cream);
+    color:var(--deep);
+    font-family:Georgia,"Songti SC","SimSun",serif;
+    overflow-x:hidden;
+  }
+
+  /* 漂浮的叶片 */
+  .leaf{position:fixed;pointer-events:none;z-index:1;opacity:.5;will-change:transform}
+  .noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+
+  .wrap{position:relative;z-index:3;max-width:1060px;margin:0 auto;padding:0 26px 90px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:30px 0}
+  .logo{font-size:24px;font-weight:bold;color:var(--deep)}
+  .logo svg{vertical-align:-4px;margin-right:8px}
+  nav a{color:var(--moss);text-decoration:none;font-size:15px;margin-left:30px;border-bottom:2px solid transparent;padding-bottom:3px}
+  nav a:hover{border-color:var(--leaf)}
+
+  .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:44px;align-items:center;padding:60px 0 70px}
+  .hero .eyebrow{font-size:13px;letter-spacing:.3em;color:var(--moss);text-transform:uppercase;margin-bottom:20px}
+  .hero h1{font-size:clamp(38px,6.5vw,72px);line-height:1.15;color:var(--deep);font-weight:bold}
+  .hero h1 em{font-style:normal;color:var(--leaf)}
+  .hero p{margin:22px 0 32px;font-size:16px;color:#5a6b55;line-height:1.9;max-width:480px}
+  .hero .season-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .season-btns button{border:2px solid var(--moss);background:transparent;color:var(--deep);padding:9px 20px;font-family:inherit;font-size:14px;border-radius:999px;cursor:pointer;transition:.25s}
+  .season-btns button:hover,.season-btns button.active{background:var(--moss);color:var(--cream)}
+
+  .hero .moss-ball{position:relative;height:380px}
+  .moss-ball .tree{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:280px;height:340px;display:flex;align-items:flex-end;justify-content:center}
+  .moss-ball .trunk{position:absolute;bottom:0;width:34px;height:190px;background:linear-gradient(90deg,#6b5236,#8a6b45 55%,#5e462e);border-radius:8px 8px 2px 2px}
+  .moss-ball .canopy{position:absolute;bottom:120px;width:250px;height:200px;
+    background:radial-gradient(ellipse at 40% 30%,var(--leaf),var(--moss) 60%,#45603a);
+    border-radius:48% 52% 55% 45% / 60% 55% 45% 40%;
+    box-shadow:inset -24px -18px 44px rgba(29,59,42,.35),inset 14px 10px 30px rgba(255,255,255,.15)}
+  .moss-ball .sun{position:absolute;top:0;right:20px;width:84px;height:84px;border-radius:50%;background:var(--sun,#e9c46a);opacity:.9;box-shadow:0 0 40px rgba(233,196,106,.5);transition:.8s}
+
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:20px;margin-bottom:38px}
+  .sec-head h2{font-size:30px;color:var(--deep)}
+  .sec-head span{font-size:13px;color:var(--moss);letter-spacing:.12em}
+
+  /* 有机形状画廊 */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .shot{border-radius:46% 54% 50% 50% / 55% 48% 52% 45%;overflow:hidden;position:relative;transition:border-radius .5s;aspect-ratio:1/1.12}
+  .shot:nth-child(2){border-radius:50% 44% 52% 48% / 46% 55% 45% 54%}
+  .shot:nth-child(3){border-radius:44% 56% 48% 52% / 52% 45% 55% 48%}
+  .shot:hover{border-radius:12px}
+  .shot .img{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s}
+  .shot:hover .img{transform:scale(1.08)}
+  .shot .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 16px;color:#fff;font-size:14px;background:linear-gradient(transparent,rgba(20,40,25,.75));letter-spacing:.06em}
+
+  .journal{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(92,122,67,.35);border:1px solid rgba(92,122,67,.35);margin-top:80px}
+  .entry{background:var(--cream);padding:34px;transition:background .3s}
+  .entry:hover{background:#f7f3ea}
+  .entry .date{font-size:12px;letter-spacing:.2em;color:var(--moss);text-transform:uppercase;margin-bottom:14px}
+  .entry h3{font-size:20px;margin-bottom:10px}
+  .entry p{font-size:14px;color:#5a6b55;line-height:1.9}
+
+  .cta{margin-top:80px;border-radius:250px 120px 260px 130px/140px 260px 130px 250px;background:var(--deep);color:var(--cream);padding:64px 48px;text-align:center;overflow:hidden;position:relative}
+  .cta::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(143,176,106,.25),transparent 50%)}
+  .cta h2{font-size:30px;margin-bottom:14px;position:relative}
+  .cta p{position:relative;font-size:15px;color:rgba(242,239,230,.75)}
+  .cta a{display:inline-block;position:relative;margin-top:24px;background:var(--leaf);color:var(--deep);text-decoration:none;padding:14px 32px;border-radius:999px;font-family:inherit;font-size:15px;font-weight:bold;transition:.25s}
+  .cta a:hover{background:var(--earth)}
+
+  footer{margin-top:60px;display:flex;justify-content:space-between;font-size:13px;color:var(--moss)}
+
+  @media(max-width:840px){
+    .hero{grid-template-columns:1fr}
+    .moss-ball{height:300px}
+    .gallery{grid-template-columns:1fr}
+    .journal{grid-template-columns:1fr}
+    nav a{margin-left:14px}
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<svg class="leaf" style="left:4%;top:16%" width="36" height="36" viewBox="0 0 36 36"><path d="M18 2 C 26 10, 30 22, 18 34 C 6 22, 10 10, 18 2 Z" fill="#8fb06a"/><path d="M18 6 C 14 14, 14 22, 18 30" stroke="#45603a" stroke-width="1.2" fill="none"/></svg>
+<svg class="leaf" style="right:6%;top:30%" width="28" height="28" viewBox="0 0 36 36"><path d="M18 2 C 26 10, 30 22, 18 34 C 6 22, 10 10, 18 2 Z" fill="#c9b8a0"/><path d="M18 6 C 14 14, 14 22, 18 30" stroke="#8a7a5f" stroke-width="1.2" fill="none"/></svg>
+<svg class="leaf" style="left:10%;bottom:12%" width="30" height="30" viewBox="0 0 36 36"><path d="M18 2 C 26 10, 30 22, 18 34 C 6 22, 10 10, 18 2 Z" fill="#5c7a43"/><path d="M18 6 C 14 14, 14 22, 18 30" stroke="#2e4626" stroke-width="1.2" fill="none"/></svg>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 1 C19 7 23 16 13 25 C3 16 7 7 13 1Z" fill="#5c7a43"/></svg>Willow Greene</div>
+    <nav>
+      <a href="#gallery">自然笔记</a>
+      <a href="#journal">手记</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Forest Photographer</div>
+      <h1>走进森林，<br>听见 <em>绿色的</em> 安静</h1>
+      <p>我是 Willow，森林摄影师与植物记录者。过去八年，我在雨林、山地与城市边缘的绿地之间行走，用相机保存树木的呼吸。你也可以切换下面的季节，看看同一片林子的四季。</p>
+      <div class="season-btns">
+        <button data-s="spring">春</button>
+        <button data-s="summer" class="active">夏</button>
+        <button data-s="autumn">秋</button>
+        <button data-s="winter">冬</button>
+      </div>
+    </div>
+    <div class="moss-ball">
+      <div class="sun"></div>
+      <div class="tree">
+        <div class="canopy"></div>
+        <div class="trunk"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="gallery">
+    <div class="sec-head"><h2>自然的切片</h2><span>最近三个月 · 云南 · 阿尔卑斯 · 家附近</span></div>
+    <div class="gallery">
+      <article class="shot">
+        <div class="img" style="background-image:linear-gradient(160deg,#a8c686,#5c7a43 55%,#2f4a2a)"></div>
+        <div class="cap">苔藓与晨露 · 苍山</div>
+      </article>
+      <article class="shot">
+        <div class="img" style="background-image:linear-gradient(200deg,#d3e2c5,#8fb06a 45%,#3f5c38)"></div>
+        <div class="cap">云杉之间的光 · 阿尔卑斯</div>
+      </article>
+      <article class="shot">
+        <div class="img" style="background-image:linear-gradient(140deg,#b7c9a2,#6d8f58 50%,#2c4530)"></div>
+        <div class="cap">晚春的蕨类 · 小区后山</div>
+      </article>
+    </div>
+  </section>
+
+  <section id="journal">
+    <div class="sec-head"><h2>林间手记</h2><span>一些没打算发表的观察</span></div>
+    <div class="journal">
+      <article class="entry">
+        <div class="date">2026.07.18</div>
+        <h3>树会「说话」</h3>
+        <p>一棵受伤的松树，会在几周内把树脂的味道传遍整片林子。科学家说这是化学信号，我觉得更像邻居之间隔着风喊话。</p>
+      </article>
+      <article class="entry">
+        <div class="date">2026.06.02</div>
+        <h3>雨林的声音分层</h3>
+        <p>地面是昆虫的沙沙声，中层是鸟鸣，树冠是风穿过叶子的长叹。站在林子里，像站在一首分声部的合唱中间。</p>
+      </article>
+      <article class="entry">
+        <div class="date">2026.04.20</div>
+        <h3>关于等待</h3>
+        <p>为了拍一朵高山杜鹃开花，我在海拔 3800 米守了四天。它开的那一分钟，我恰好低头调整三脚架——所以这张照片是模糊的。但那一天我学到了等待。</p>
+      </article>
+      <article class="entry">
+        <div class="date">2026.03.11</div>
+        <h3>城市里的野化</h3>
+        <p>废弃铁轨的缝隙里长出了酢浆草。植物不需要被邀请，它们只是按时到场。</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="cta" id="contact">
+    <h2>想一起走进森林吗？</h2>
+    <p>承接自然主题摄影、生态记录项目与展览合作。</p>
+    <a href="mailto:willow@forest.photo">发一封像树叶一样轻的邮件</a>
+  </div>
+
+  <footer>
+    <span>© 2026 Willow Greene · 拍摄于海拔 0–5200 米</span>
+    <span>Instagram · Behance</span>
+  </footer>
+</div>
+
+<script>
+  // 四季切换：改变整站色板与树的颜色
+  const seasons={
+    spring:{deep:'#2f4a2e',moss:'#7d9a56',leaf:'#a8c686',earth:'#d7c4a8',cream:'#f6f3e8',berry:'#c95d63',sun:'#f0d58c',canopy:'radial-gradient(ellipse at 40% 30%,#b7d19a,#7d9a56 60%,#55703f)'},
+    summer:{deep:'#1d3b2a',moss:'#5c7a43',leaf:'#8fb06a',earth:'#c9b8a0',cream:'#f2efe6',berry:'#a34a3a',sun:'#e9c46a',canopy:'radial-gradient(ellipse at 40% 30%,#8fb06a,#5c7a43 60%,#45603a)'},
+    autumn:{deep:'#4a3524',moss:'#a06a3f',leaf:'#d29a4a',earth:'#c9a07c',cream:'#f5eee2',berry:'#9e3f2e',sun:'#e8a04c',canopy:'radial-gradient(ellipse at 40% 30%,#e0a14e,#c1782f 60%,#8f4f26)'},
+    winter:{deep:'#26303d',moss:'#7f95a8',leaf:'#c9d6df',earth:'#a9b2b5',cream:'#f2f4f5',berry:'#8e4a4a',sun:'#eef2f5',canopy:'radial-gradient(ellipse at 40% 30%,#dfe8ec,#aabcc8 60%,#7f95a8)'}
+  };
+  const r=document.documentElement.style;
+  document.querySelectorAll('.season-btns button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelector('.season-btns .active')?.classList.remove('active');
+      btn.classList.add('active');
+      const s=seasons[btn.dataset.s];
+      Object.entries(s).forEach(([k,v])=>{
+        if(k==='canopy')document.querySelector('.canopy').style.background=v;
+        else r.setProperty('--'+k,v);
+      });
+      document.querySelector('.sun').style.background=s.sun;
+    });
+  });
+
+  // 叶片缓慢飘落
+  const leaves=document.querySelectorAll('.leaf');
+  leaves.forEach((leaf,i)=>{
+    leaf.animate([
+      {transform:'translate(0,0) rotate(0)'},
+      {transform:`translate(${i%2?40:-40}px,${120+i*40}px) rotate(${i%2?120:-120}deg)`},
+      {transform:'translate(0,0) rotate(360deg)'}
+    ],{duration:9000+i*3000,iterations:Infinity,easing:'ease-in-out'});
+  });
+
+  // 鼠标视差：树冠微微跟随
+  const canopy=document.querySelector('.canopy');
+  addEventListener('mousemove',e=>{
+    const x=(e.clientX/window.innerWidth-.5)*14;
+    canopy.style.transform=`translateX(${x}px)`;
+  },{passive:true});
+</script>
+</body>
+</html>

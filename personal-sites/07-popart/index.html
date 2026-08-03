@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANDY BOOM! — 波普艺术家</title>
+<style>
+  :root{
+    --yellow:#ffd200;
+    --red:#ff2b2b;
+    --blue:#0038ff;
+    --ink:#111;
+    --paper:#fffdf5;
+    --dots:#111;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Arial Black","Helvetica Neue",sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--yellow);color:var(--ink)}
+
+  /* 本戴点（Ben-Day dots）背景 */
+  .halftone{background-image:radial-gradient(circle,var(--dots) 1.2px,transparent 1.4px);background-size:9px 9px;opacity:.16;position:fixed;inset:0;pointer-events:none;z-index:0}
+
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px 70px}
+
+  .top-strip{display:flex;border:4px solid var(--ink);margin-top:26px;background:var(--yellow)}
+  .top-strip div{flex:1;padding:14px;text-align:center;font-size:14px;letter-spacing:.06em;border-right:4px solid var(--ink);text-transform:uppercase}
+  .top-strip div:last-child{border-right:none}
+  .top-strip div:nth-child(2){background:var(--blue);color:#fff}
+  .top-strip div:nth-child(3){background:var(--red);color:#fff}
+
+  .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:0;border:4px solid var(--ink);border-top:none;background:#fff}
+  .hero .left{padding:52px 40px;position:relative}
+  .hero h1{font-size:clamp(48px,9vw,120px);line-height:.9;letter-spacing:-.03em;text-transform:uppercase}
+  .hero h1 .outline{color:transparent;-webkit-text-stroke:4px var(--ink)}
+  .hero h1 .blue{color:var(--blue)}
+  .hero h1 .red{color:var(--red);display:inline-block;transform:rotate(-2deg)}
+  .hero .bubble{display:inline-block;background:#fff;border:4px solid var(--ink);padding:14px 22px;font-size:18px;margin-top:30px;border-radius:50%;box-shadow:8px 8px 0 var(--ink);transform:rotate(2deg)}
+  .hero .right{display:flex;align-items:center;justify-content:center;position:relative;border-left:4px solid var(--ink);background:var(--yellow)}
+  .burst{position:relative;width:230px;height:230px;background:var(--red);
+    clip-path:polygon(50% 0,58% 22%,82% 8%,72% 32%,100% 34%,78% 48%,96% 68%,68% 62%,70% 92%,52% 72%,38% 96%,36% 66%,6% 82%,22% 58%,0 48%,24% 40%,8% 20%,36% 28%,40% 4%);
+    display:flex;align-items:center;justify-content:center;animation:pulse 1.4s ease-in-out infinite}
+  .burst span{color:#fff;font-size:52px;transform:rotate(-6deg);text-shadow:4px 4px 0 var(--ink)}
+  @keyframes pulse{50%{transform:scale(1.07) rotate(2deg)}}
+
+  .comics{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:52px}
+  .panel{border:4px solid var(--ink);background:#fff;box-shadow:10px 10px 0 rgba(17,17,17,.18);transition:.2s}
+  .panel:hover{transform:translate(-4px,-4px);box-shadow:14px 14px 0 var(--ink)}
+  .panel .ph{height:180px;display:flex;align-items:center;justify-content:center;font-size:70px;border-bottom:4px solid var(--ink);background-size:9px 9px}
+  .panel:nth-child(1) .ph{background-color:var(--yellow);background-image:radial-gradient(var(--dots) 1.2px,transparent 1.4px)}
+  .panel:nth-child(2) .ph{background-color:var(--blue);background-image:radial-gradient(#fff 1.2px,transparent 1.4px)}
+  .panel:nth-child(3) .ph{background-color:var(--red);background-image:radial-gradient(#fff 1.2px,transparent 1.4px)}
+  .panel .ph span{background:#fff;border:3px solid var(--ink);padding:6px 14px;border-radius:8px;transform:rotate(-3deg)}
+  .panel .body{padding:22px}
+  .panel h3{font-size:19px;text-transform:uppercase;margin-bottom:10px}
+  .panel p{font-family:Georgia,serif;font-size:14px;line-height:1.8}
+  .panel .price{display:inline-block;margin-top:14px;background:var(--ink);color:#fff;padding:6px 14px;font-size:13px}
+
+  .slogan{display:flex;justify-content:center;gap:22px;margin:64px 0;flex-wrap:wrap}
+  .slogan span{border:4px solid var(--ink);padding:16px 26px;font-size:clamp(18px,3vw,30px);text-transform:uppercase;background:#fff;box-shadow:8px 8px 0 var(--ink)}
+  .slogan span:nth-child(1){background:var(--yellow);transform:rotate(-2deg)}
+  .slogan span:nth-child(2){background:var(--blue);color:#fff;transform:rotate(1.5deg)}
+  .slogan span:nth-child(3){background:var(--red);color:#fff;transform:rotate(-1deg)}
+
+  .marquee-strip{border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);background:var(--yellow);overflow:hidden;white-space:nowrap;padding:12px 0;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+  .marquee-strip span{display:inline-block;animation:slide 14s linear infinite}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  .contact{border:4px solid var(--ink);background:var(--blue);color:#fff;padding:46px;text-align:center;margin-top:64px}
+  .contact h2{font-size:clamp(30px,5vw,54px);text-transform:uppercase}
+  .contact a{display:inline-block;margin-top:22px;background:var(--yellow);color:var(--ink);text-decoration:none;padding:16px 34px;font-size:18px;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);transition:.15s}
+  .contact a:hover{transform:translate(3px,3px);box-shadow:4px 4px 0 var(--ink)}
+  footer{text-align:center;margin-top:40px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+  @media(max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .hero .right{border-left:none;border-top:4px solid var(--ink);padding:44px}
+    .comics{grid-template-columns:1fr}
+    .top-strip div{padding:10px 6px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div class="halftone"></div>
+
+<div class="wrap">
+  <div class="top-strip">
+    <div>★ Andy Boom</div>
+    <div>★ Pop Art</div>
+    <div>★ 1960s Energy</div>
+  </div>
+
+  <header class="hero">
+    <div class="left">
+      <h1>ANDY<br><span class="outline">BOOM</span><br><span class="blue">!</span><span class="red">!</span><span class="outline" style="-webkit-text-stroke-width:2px">!</span></h1>
+      <div class="bubble">艺术家 · 设计师 · 快乐制造机</div>
+    </div>
+    <div class="right"><div class="burst"><span>POP!</span></div></div>
+  </header>
+
+  <div class="marquee-strip"><span>MAKE ART LOUD AGAIN — 让艺术再次响亮 — MAKE ART LOUD AGAIN — 让艺术再次响亮 —&nbsp;</span></div>
+
+  <div class="slogan">
+    <span>大声</span><span>鲜艳</span><span>不害羞</span>
+  </div>
+
+  <section class="comics">
+    <article class="panel">
+      <div class="ph"><span>🍅</span></div>
+      <div class="body">
+        <h3>番茄工厂</h3>
+        <p>每天清晨，番茄们排队走进印钞机。这是我的第一幅丝网版画，关于消费主义与重复。</p>
+        <span class="price">$ 1200</span>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="ph"><span>😱</span></div>
+      <div class="body">
+        <h3>尖叫系列</h3>
+        <p>把「哇」和「啊」放大一千倍，直到它们变成颜色。灵感来自美式漫画的爆炸拟声词。</p>
+        <span class="price">$ 980</span>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="ph"><span>🕶</span></div>
+      <div class="body">
+        <h3>名人十二宫</h3>
+        <p>把偶像的脸印在十二宫格上——所有人都可以成为符号，符号也可以被所有人拥有。</p>
+        <span class="price">$ 1500</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="contact">
+    <h2>想要一点颜色？</h2>
+    <p style="margin-top:14px;font-family:Georgia,serif;font-size:15px">接受定制肖像、专辑封面与活动海报。</p>
+    <a href="mailto:pop@andyboom.art">SAY HI →</a>
+  </section>
+
+  <footer>© 2026 Andy Boom — 点击页面空白处会放烟花（试试）</footer>
+</div>
+
+<script>
+  // 点击空白处弹出彩纸粒子
+  document.addEventListener('click',e=>{
+    if(e.target.closest('a,button,.panel,.contact'))return;
+    const colors=['#ffd200','#ff2b2b','#0038ff','#111'];
+    for(let i=0;i<18;i++){
+      const p=document.createElement('div');
+      const size=6+Math.random()*10;
+      p.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size*.6}px;
+        background:${colors[i%colors.length]};z-index:99;pointer-events:none;border:1px solid #111;
+        transform:rotate(${Math.random()*360}deg);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;`;
+      document.body.appendChild(p);
+      const ang=Math.random()*Math.PI*2,dist=70+Math.random()*150;
+      requestAnimationFrame(()=>{
+        p.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${Math.random()*720}deg)`;
+        p.style.opacity='0';
+      });
+      setTimeout(()=>p.remove(),820);
+    }
+  });
+
+  // 按 1/2/3 切换主色板（波普的「换色」实验）
+  let palette=0;
+  document.addEventListener('keydown',e=>{
+    const palettes=[
+      {yellow:'#ffd200',red:'#ff2b2b',blue:'#0038ff'},
+      {yellow:'#00e756',red:'#ff004d',blue:'#ff7a00'},
+      {yellow:'#ff90e8',red:'#7a5cff',blue:'#00c2ff'}
+    ];
+    if(['1','2','3'].includes(e.key)){
+      palette=(palette+1)%3;
+      const p=palettes[palette];
+      const r=document.documentElement.style;
+      r.setProperty('--yellow',p.yellow);r.setProperty('--red',p.red);r.setProperty('--blue',p.blue);
+    }
+  });
+</script>
+</body>
+</html>
